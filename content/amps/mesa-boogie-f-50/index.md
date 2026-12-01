@@ -1,7 +1,7 @@
 ---
 title: Mesa/Boogie F-50
 date: 2010-01-09
-owned: 2010/2021
+owned: 2010/2020
 ---
 ![The F-50 on the floor by a bed in 2020, with a cable coiled on top](by-the-bed.jpg)
 
