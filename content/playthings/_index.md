@@ -5,4 +5,4 @@ colours:
   muted: "#4f5a85"
   plate: "#c3cbe6"
 ---
-I have a few [toy software projects](/playthings/).
+There are a few [toy software projects](/playthings/).

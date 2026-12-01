@@ -6,4 +6,4 @@ colours:
   muted: "#5f5a72"
   plate: "#cfcad9"
 ---
-I like taking [photographs](/photographs/).
+There are some [photographs](/photographs/).

@@ -6,4 +6,4 @@ colours:
   muted: "#456a57"
   plate: "#b9d7c5"
 ---
-I like [music](/music/).
+There’s a bit about [music](/music/).

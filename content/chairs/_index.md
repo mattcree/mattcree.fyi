@@ -5,4 +5,4 @@ colours:
   muted: "#5b6a40"
   plate: "#c9d5ad"
 ---
-I’ve experimented with far too many [chairs](/chairs/).
+Over the years I’ve experimented with far too many [chairs](/chairs/).
