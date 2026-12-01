@@ -84,6 +84,21 @@ pub struct Section {
     pub body: String,
 }
 
+impl Section {
+    /// The page for a tag that has no folder of its own.
+    fn for_tag(tag: &str) -> Section {
+        Section {
+            name: tag.to_owned(),
+            url: format!("/{tag}/"),
+            title: title_case(tag),
+            description: None,
+            view: View::List,
+            colours: Palette::default(),
+            body: String::new(),
+        }
+    }
+}
+
 pub struct Entry {
     pub url: String,
     pub dir: PathBuf,
@@ -171,7 +186,9 @@ impl Content {
                 bail!("{where_}: date \"{d}\" should look like 2025-01-31");
             }
             if let Some(o) = m.owned.as_deref().filter(|o| !text::is_interval(o)) {
-                bail!("{where_}: owned \"{o}\" should look like 2019, 2019/2023 or 2019-03/.. (still owned)");
+                bail!(
+                    "{where_}: owned \"{o}\" should look like 2019, 2019/2023, 2019-03/.. (still owned) or ../2021 (start unknown)"
+                );
             }
             if let Some(t) = m.tags.iter().find(|t| !is_name(t)) {
                 bail!("{where_}: tag \"{t}\" should be lowercase letters, digits and hyphens");
@@ -199,15 +216,7 @@ impl Content {
 
         // A tag without a folder still gets a page.
         for tag in entries.iter().flat_map(|e| &e.tags) {
-            sections.entry(tag.clone()).or_insert_with(|| Section {
-                name: tag.clone(),
-                url: format!("/{tag}/"),
-                title: title_case(tag),
-                description: None,
-                view: View::List,
-                colours: Palette::default(),
-                body: String::new(),
-            });
+            sections.entry(tag.clone()).or_insert_with(|| Section::for_tag(tag));
         }
 
         let mut urls = HashSet::new();
@@ -222,9 +231,11 @@ impl Content {
     }
 }
 
-/// Newest first: by when it was owned, then by its date.
+/// Newest first: by when it was owned (its start, or its end if the start
+/// isn't known), then by its date.
 fn sort_key(e: &Entry) -> &str {
-    e.owned.as_deref().map(|o| o.split('/').next().unwrap_or(o)).or(e.date.as_deref()).unwrap_or("")
+    let owned = e.owned.as_deref().and_then(|o| o.split('/').find(|p| *p != ".."));
+    owned.or(e.date.as_deref()).unwrap_or("")
 }
 
 /// Splits `---` YAML front matter from a Markdown file and parses it.

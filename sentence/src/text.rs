@@ -53,12 +53,13 @@ pub fn month_year(iso: &str, words: &Words) -> String {
 }
 
 /// An ISO 8601 interval in words: `2019` → 2019, `2019/..` → since 2019,
-/// `2019/2023` → 2019–2023.
+/// `../2021` → until 2021, `2019/2023` → 2019–2023.
 #[must_use]
 pub fn interval(iso: &str, words: &Words) -> String {
     match iso.split_once('/') {
         None => month_year(iso, words),
         Some((from, "..")) => format!("{} {}", words.since, month_year(from, words)),
+        Some(("..", to)) => format!("{} {}", words.until, month_year(to, words)),
         Some((from, to)) => format!("{}\u{2013}{}", month_year(from, words), month_year(to, words)),
     }
 }
@@ -70,7 +71,8 @@ pub fn is_date(s: &str) -> bool {
     b.len() == 10 && b[4] == b'-' && b[7] == b'-' && digits(&s[..4]) && month(&s[5..7]) && day(&s[8..])
 }
 
-/// `YYYY` or `YYYY-MM`, alone or as an interval `A/B` or open-ended `A/..`.
+/// `YYYY` or `YYYY-MM`, alone or as an interval `A/B`, or open-ended `A/..`
+/// (still owned) or `../B` (start unknown).
 #[must_use]
 pub fn is_interval(s: &str) -> bool {
     let point = |p: &str| match p.split_once('-') {
@@ -79,7 +81,7 @@ pub fn is_interval(s: &str) -> bool {
     };
     match s.split_once('/') {
         None => point(s),
-        Some((a, "..")) => point(a),
+        Some((a, "..") | ("..", a)) => point(a),
         Some((a, b)) => point(a) && point(b) && a <= b,
     }
 }
@@ -125,6 +127,8 @@ mod tests {
         assert_eq!(interval("2019", &w), "2019");
         assert_eq!(interval("2019-03/..", &w), "since March 2019");
         assert_eq!(interval("2012-03/2020", &w), "March 2012\u{2013}2020");
+        assert_eq!(interval("../2021", &w), "until 2021");
+        assert!(is_interval("../2021") && !is_interval("../.."));
         assert!(is_interval("2019/2023") && is_interval("2019-03/..") && is_interval("2019"));
         assert!(!is_interval("2023/2019") && !is_interval("2019-13") && !is_interval("19"));
         assert!(is_date("2025-01-14") && !is_date("2025-1-14") && !is_date("2025-13-01"));

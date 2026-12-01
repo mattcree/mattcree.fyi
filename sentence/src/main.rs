@@ -63,7 +63,7 @@ fn main() -> ExitCode {
 fn build(args: &Args) -> Result<()> {
     let started = Instant::now();
     let root = &args.site;
-    let out = if args.out.is_absolute() { args.out.clone() } else { root.join(&args.out) };
+    let target = if args.out.is_absolute() { args.out.clone() } else { root.join(&args.out) };
 
     let site = Site::load(&root.join("site.yaml"))?;
     let theme = Theme::load(&root.join("theme"))?;
@@ -72,44 +72,23 @@ fn build(args: &Args) -> Result<()> {
     pages::process_photos(&content, &mut store)?;
     let entries = pages::render_entries(&content, &store)?;
     let pages = pages::build(&site, &theme, &content, &entries);
+    let built =
+        Built { site: &site, theme: &theme, content: &content, store: &store, entries: &entries, pages: &pages };
 
-    // Write everything, starting from an empty folder.
-    if out.exists() {
-        fs::remove_dir_all(&out).with_context(|| format!("can't empty {}", out.display()))?;
+    // Build into a fresh folder beside the target and swap it in only once it
+    // has passed its checks, so nothing ever serves a half-built site and a
+    // failed build leaves the last good one in place.
+    let staging = sibling(&target, "building");
+    if staging.exists() {
+        fs::remove_dir_all(&staging).with_context(|| format!("can't clear {}", staging.display()))?;
     }
-    let static_dir = root.join("static");
-    if static_dir.is_dir() {
-        copy_dir(&static_dir, &out)?;
+    if let Err(e) = built.write(root, &staging) {
+        let _ = fs::remove_dir_all(&staging);
+        return Err(e);
     }
-    let minify = minify_html::Cfg { minify_css: true, minify_js: true, ..minify_html::Cfg::default() };
-    for p in &pages {
-        write(&out.join(&p.file), &minify_html::minify(p.html.as_bytes(), &minify))?;
-    }
-    for pic in store.all() {
-        for v in &pic.variants {
-            copy(&v.file, &out.join(v.url.trim_start_matches('/')))?;
-        }
-    }
-    // Other files in an entry's folder (a PDF, a recording) are published beside its page.
-    for e in &content.entries {
-        for f in fs::read_dir(&e.dir)? {
-            let path = f?.path();
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            if path.is_file() && name != "index.md" && !name.starts_with('.') && !images::is_photo(&path) {
-                copy(&path, &out.join(&e.url[1..]).join(&*name))?;
-            }
-        }
-    }
-    for (name, bytes) in &theme.fonts {
-        write(&out.join("fonts").join(name), bytes)?;
-    }
-    let images = store.all().count();
-    write(&out.join("feed.xml"), feeds::atom(&site, &entries).as_bytes())?;
-    write(&out.join("sitemap.xml"), feeds::sitemap(&site, &pages).as_bytes())?;
+    swap_into_place(&staging, &target)?;
 
-    check(&site, &content, &pages, &out)?;
-
-    let (files, bytes) = WalkDir::new(&out)
+    let (files, bytes) = WalkDir::new(&target)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|e| e.file_type().is_file())
@@ -117,13 +96,79 @@ fn build(args: &Args) -> Result<()> {
     #[allow(clippy::cast_precision_loss)]
     let mb = bytes as f64 / 1_048_576.0;
     println!(
-        "{} pages, {} entries{}, {images} photos. {files} files, {mb:.2} MB in {} in {} ms.",
+        "{} pages, {} entries{}, {} photos. {files} files, {mb:.2} MB in {} in {} ms.",
         pages.len(),
         entries.len(),
         if args.drafts { " (drafts included)" } else { "" },
-        out.display(),
+        store.all().count(),
+        target.display(),
         started.elapsed().as_millis(),
     );
+    Ok(())
+}
+
+/// Everything a build has made, ready to write out.
+struct Built<'a> {
+    site: &'a Site,
+    theme: &'a Theme,
+    content: &'a Content,
+    store: &'a ImageStore,
+    entries: &'a [pages::Rendered<'a>],
+    pages: &'a [pages::Page],
+}
+
+impl Built<'_> {
+    /// Writes the whole site into `out`, which must not exist yet, then checks its links.
+    fn write(&self, root: &Path, out: &Path) -> Result<()> {
+        fs::create_dir_all(out).with_context(|| format!("can't create {}", out.display()))?;
+        let static_dir = root.join("static");
+        if static_dir.is_dir() {
+            copy_dir(&static_dir, out)?;
+        }
+        let minify = minify_html::Cfg { minify_css: true, minify_js: true, ..minify_html::Cfg::default() };
+        for p in self.pages {
+            write(&out.join(&p.file), &minify_html::minify(p.html.as_bytes(), &minify))?;
+        }
+        for pic in self.store.all() {
+            for v in &pic.variants {
+                copy(&v.file, &out.join(v.url.trim_start_matches('/')))?;
+            }
+        }
+        // Other files in an entry's folder (a PDF, a recording) are published beside its page.
+        for e in &self.content.entries {
+            for f in fs::read_dir(&e.dir)? {
+                let path = f?.path();
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                if path.is_file() && name != "index.md" && !name.starts_with('.') && !images::is_photo(&path) {
+                    copy(&path, &out.join(&e.url[1..]).join(&*name))?;
+                }
+            }
+        }
+        for (name, bytes) in &self.theme.fonts {
+            write(&out.join("fonts").join(name), bytes)?;
+        }
+        write(&out.join("feed.xml"), feeds::atom(self.site, self.entries).as_bytes())?;
+        write(&out.join("sitemap.xml"), feeds::sitemap(self.site, self.pages).as_bytes())?;
+        check(self.site, self.content, self.pages, out)
+    }
+}
+
+/// `dist` → `.dist.<what>-<pid>`, in the same folder.
+fn sibling(target: &Path, what: &str) -> PathBuf {
+    let name = target.file_name().unwrap_or_default().to_string_lossy();
+    target.with_file_name(format!(".{name}.{what}-{}", std::process::id()))
+}
+
+/// Replaces `target` with `built`: two renames, so the gap is a moment, not a build.
+fn swap_into_place(built: &Path, target: &Path) -> Result<()> {
+    let old = sibling(target, "old");
+    if target.exists() {
+        fs::rename(target, &old).with_context(|| format!("can't move {} aside", target.display()))?;
+    }
+    fs::rename(built, target).with_context(|| format!("can't move the new build to {}", target.display()))?;
+    if old.exists() {
+        fs::remove_dir_all(&old).with_context(|| format!("can't remove {}", old.display()))?;
+    }
     Ok(())
 }
 

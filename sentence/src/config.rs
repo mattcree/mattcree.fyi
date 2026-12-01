@@ -119,6 +119,7 @@ fn is_colour(s: &str) -> bool {
 pub struct Words {
     pub and: String,
     pub since: String,
+    pub until: String,
     pub filed: String,
     pub mentioned: String,
     pub empty: String,
@@ -131,6 +132,7 @@ impl Default for Words {
         Words {
             and: "and".into(),
             since: "since".into(),
+            until: "until".into(),
             filed: "Filed under".into(),
             mentioned: "Mentioned in".into(),
             empty: "Nothing here yet.".into(),

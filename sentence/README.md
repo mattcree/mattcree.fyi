@@ -48,6 +48,7 @@ typing: 42                         # ms per word; 0 turns typing off
 words:                             # optional; the generator's own words
   and: and
   since: since
+  until: until
   filed: Filed under
   mentioned: Mentioned in
   empty: Nothing here yet.
@@ -100,7 +101,7 @@ has a folder.
 ```yaml
 ---
 title: Fender Telecaster
-owned: 2015-03/..      # ISO 8601: 2015, 2015/2019, or 2015-03/.. for "since"
+owned: 2015-03/..      # ISO 8601: 2015, 2015/2019, 2015-03/.. for "since", ../2019 for "until"
 date: 2025-01-14       # when written or taken; defaults to the first commit
 tags: [music]
 description: For link previews.
