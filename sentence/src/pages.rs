@@ -65,13 +65,24 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore) -> Resul
                 sizes: if is_photo { sizes::PHOTO } else { sizes::POST },
                 eager_first: true,
             };
-            Rendered {
-                entry: e,
-                html: markdown::render(&e.body, Some(&photos)),
-                cover: cover.and_then(|c| images.get(&c)),
-                is_photo,
-                backlinks: Vec::new(),
-            }
+            // Several photos and nothing else: one shown at a time, the rest small beneath.
+            let refs = if is_photo { markdown::photo_refs(&e.body, &e.dir) } else { Vec::new() };
+            let html = if refs.len() > 1 {
+                let shown: Vec<theme::Shown<'_>> = refs
+                    .iter()
+                    .filter_map(|r| {
+                        images.get(&r.file).map(|picture| theme::Shown {
+                            picture,
+                            alt: &r.alt,
+                            caption: r.caption.as_deref(),
+                        })
+                    })
+                    .collect();
+                theme::viewer(&shown)
+            } else {
+                markdown::render(&e.body, Some(&photos))
+            };
+            Rendered { entry: e, html, cover: cover.and_then(|c| images.get(&c)), is_photo, backlinks: Vec::new() }
         })
         .collect();
 

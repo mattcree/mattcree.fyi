@@ -33,6 +33,38 @@ pub fn local_photos(body: &str, dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+/// A photo as the body refers to it.
+pub struct PhotoRef {
+    pub file: PathBuf,
+    pub alt: String,
+    pub caption: Option<String>,
+}
+
+/// The body's local photos with their alt text and captions, in order.
+pub fn photo_refs(body: &str, dir: &Path) -> Vec<PhotoRef> {
+    let mut refs = Vec::new();
+    let mut parser = Parser::new_ext(body, options());
+    while let Some(event) = parser.next() {
+        let Event::Start(Tag::Image { dest_url, title, .. }) = event else { continue };
+        let mut alt = String::new();
+        for e in parser.by_ref() {
+            match e {
+                Event::End(TagEnd::Image) => break,
+                Event::Text(t) | Event::Code(t) => alt.push_str(&t),
+                _ => {}
+            }
+        }
+        if is_local(&dest_url) {
+            refs.push(PhotoRef {
+                file: resolve(dir, &dest_url),
+                alt,
+                caption: (!title.is_empty()).then(|| title.to_string()),
+            });
+        }
+    }
+    refs
+}
+
 /// True when the body is nothing but photos (and blank lines).
 pub fn only_photos(body: &str) -> bool {
     let mut photos = 0;

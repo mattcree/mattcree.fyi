@@ -80,11 +80,38 @@ addEventListener('DOMContentLoaded', () => {
     button.type = 'button';
     button.setAttribute('aria-label', 'View full screen');
     button.innerHTML = icon;
+    const sizes = img.sizes;
+    img.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) img.sizes = sizes;
+    });
     button.addEventListener('click', () => {
       img.sizes = '100vw';
-      img.requestFullscreen().catch(() => {});
+      img.requestFullscreen().catch(() => { img.sizes = sizes; });
     });
     figure.append(button);
+  }
+
+  // Several photos: a small one, chosen, takes the main place.
+  for (const viewer of document.querySelectorAll('.viewer')) {
+    const figure = viewer.querySelector('figure');
+    const main = figure.querySelector('img');
+    for (const link of viewer.querySelectorAll('.strip a')) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const small = link.querySelector('img');
+        for (const name of ['srcset', 'src', 'alt', 'width', 'height']) main.setAttribute(name, small.getAttribute(name));
+        let caption = figure.querySelector('figcaption');
+        const text = link.dataset.caption;
+        if (text) {
+          if (!caption) { caption = document.createElement('figcaption'); figure.querySelector('img').after(caption); }
+          caption.textContent = text;
+        } else if (caption) {
+          caption.remove();
+        }
+        for (const other of viewer.querySelectorAll('.strip a')) other.removeAttribute('aria-current');
+        link.setAttribute('aria-current', 'true');
+      });
+    }
   }
 });
 
