@@ -1,0 +1,51 @@
+# Backlog
+
+Ideas agreed on for later, roughly in the order they came up.
+
+## Generate the home sentence from the sections
+
+Right now the home sentence (`content/_index.md`) and each section's own
+sentence (`content/<section>/_index.md`) are written separately and kept in
+step by hand. Instead, each section would hold its part, and the generator
+would assemble the home paragraph from them. Adding a section would then add
+it to the home page.
+
+To read naturally, sections that share an opening are joined into one
+sentence. Each section would give that shared opening and its own clause:
+
+```yaml
+# content/watches/_index.md
+frame: Over the years I’ve
+clause: gathered a small [watch collection](/watches/)
+order: 2
+```
+
+The home page joins clauses that share a frame with commas and `words.and`:
+"Over the years I've tried lots of headphones, gathered a small watch
+collection, had a few cars, and experimented with far too many chairs." Each
+section's page uses only its own clause: "Over the years I've gathered a small
+watch collection."
+
+The cost is one phrase per section. Sentences that mention two sections
+together, or that aren't about a section at all (the greeting, the contact
+details), would still need writing by hand around the generated part.
+
+## Things from around the same time
+
+Use `owned` intervals and photo dates to link entries that overlap in time.
+An entry would end with "Around the same time: the Telecaster, the HD 600 and
+the Seiko." Time becomes a way through the collection alongside tags, which
+fits the site being about memories of things.
+
+## Year pages
+
+`/2015/` would be a sentence of everything owned or photographed that year.
+
+## Smaller things
+
+- AVIF next to WebP, if encoding speed allows.
+- Link-stacking (TiddlyWiki's "story river"): following a link types the next
+  page's sentence beneath the current one instead of replacing it.
+- Transclusion: quoting another entry's opening sentence in place, linked back.
+- The CV, redesigned on its own: more creative, but clear about the details
+  that matter. The old data and renderer are in `cv/`.
