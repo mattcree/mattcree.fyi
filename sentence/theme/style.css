@@ -70,22 +70,28 @@ img { display: block; max-width: 100%; height: auto; background: var(--plate); }
 figcaption { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-top: .5em; }
 
 /* A photograph. */
-.photo { margin-top: 2.4rem; max-width: 64rem; }
-.photo figure { margin: 0 0 2rem; }
-.photo img { max-height: 88vh; width: auto; }
+/* A photograph: as big as fits comfortably below its sentence, not the whole
+   screen. type.js adds a button in its corner to see it full screen. */
+.photo { margin-top: 2.4rem; }
+.photo figure { position: relative; width: fit-content; max-width: 100%; margin: 0 0 2rem; }
+.photo img { max-height: 70vh; max-width: min(100%, 64rem); width: auto; }
+.photo img:fullscreen { max-height: none; max-width: none; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.full {
+  position: absolute; right: .6rem; bottom: .6rem; width: 2.25rem; height: 2.25rem; padding: .5rem;
+  border: 0; border-radius: .3rem; background: var(--ground); color: var(--muted); cursor: pointer; opacity: .85;
+}
+.full:hover, .full:focus-visible { color: var(--accent); opacity: 1; }
+.full svg { display: block; width: 100%; height: 100%; }
+figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
 
 /* Who links here. */
 .refs { max-width: 34rem; margin: 2.4rem 0 0; font-size: 1.1875rem; line-height: 1.55; }
 
-/* A gallery. */
-.gallery {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem 1rem; margin-top: 2.4rem; max-width: 80rem;
-}
-.gallery a { display: block; }
-.gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: filter .2s; }
-.gallery a:hover img { filter: brightness(.94); }
-.gallery span { display: block; font-size: .9375rem; margin-top: .45em; color: var(--muted); }
-.gallery a:hover span { color: var(--accent); }
+/* A gallery: small photos at their own shapes, flowing and wrapping like the
+   words of a sentence. */
+.gallery { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.4rem; }
+.gallery a { display: block; flex: none; }
+.gallery img { height: clamp(5.5rem, 12vw, 9rem); width: auto; transition: filter .2s, outline-color .2s; outline: 2px solid transparent; outline-offset: 3px; }
+.gallery a:hover img, .gallery a:focus-visible img { outline-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { html.seen, .caret { animation: none; } .t .after { transition: none; } }

@@ -16,7 +16,8 @@ use crate::{
 pub mod sizes {
     pub const POST: &str = "(min-width: 40rem) 34rem, calc(100vw - 32px)";
     pub const PHOTO: &str = "(min-width: 68rem) 64rem, calc(100vw - 32px)";
-    pub const TILE: &str = "(min-width: 60rem) 20rem, (min-width: 36rem) 45vw, calc(100vw - 32px)";
+    /// Gallery thumbnails are a fixed height, so their width follows their shape.
+    pub const TILE: &str = "(min-width: 40rem) 15rem, 40vw";
 }
 
 const DEFAULT_CSS: &str = include_str!("../theme/style.css");
@@ -165,8 +166,8 @@ pub fn gallery(tiles: &[Tile<'_>]) -> String {
     html! {
         div class="gallery" {
             @for t in tiles {
-                // The title is right beneath, so the photo's alt is left empty.
-                a href=(t.url) { (picture(t.picture, "", sizes::TILE, false)) span { (t.title) } }
+                // Small photos flowing like words; the title is the alt text and the tooltip.
+                a href=(t.url) title=(t.title) { (picture(t.picture, &t.title, sizes::TILE, false)) }
             }
         }
     }

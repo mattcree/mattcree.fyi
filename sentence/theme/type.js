@@ -67,3 +67,24 @@
     say.addEventListener('pointerdown', done);
   }
 }
+
+// A full-screen button on each photograph, once the page is parsed. The
+// photo asks for a larger file while it's full screen.
+addEventListener('DOMContentLoaded', () => {
+  const icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg>';
+  for (const figure of document.querySelectorAll('.photo figure')) {
+    const img = figure.querySelector('img');
+    if (!img || !img.requestFullscreen) continue;
+    const button = document.createElement('button');
+    button.className = 'full';
+    button.type = 'button';
+    button.setAttribute('aria-label', 'View full screen');
+    button.innerHTML = icon;
+    button.addEventListener('click', () => {
+      img.sizes = '100vw';
+      img.requestFullscreen().catch(() => {});
+    });
+    figure.append(button);
+  }
+});
+

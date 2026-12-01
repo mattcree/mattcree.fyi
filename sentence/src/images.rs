@@ -13,7 +13,7 @@ use anyhow::{Context, Result, anyhow};
 use image::{DynamicImage, ImageDecoder, ImageReader, imageops::FilterType};
 use rayon::prelude::*;
 
-const WIDTHS: [u32; 4] = [640, 1280, 1920, 2560];
+const WIDTHS: [u32; 5] = [320, 640, 1280, 1920, 2560];
 const QUALITY: f32 = 80.0;
 
 /// File types read as photos. Anything else in an entry folder is published as is.
