@@ -11,4 +11,4 @@ owned: 2011/2021
 
 ![The SG standing against a door frame](against-the-door.jpg)
 
-![The back of the SG’s headstock, with its tuners](headstock.jpg)
+![The back of the SG’s body, leaning against a door](the-back.jpg)
