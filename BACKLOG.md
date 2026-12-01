@@ -54,7 +54,9 @@ fits the site being about memories of things.
 
 Things said while adding photos, held back until entries get a line of text:
 
-- Martin DXK2: laminate, more like a tabletop than solid wood.
+- Martin DXK2: “A lovely warm, mid-heavy sound, but quiet, with not much at
+  the top end, and a little too busy for comping.” (Replaces the earlier
+  “more like a tabletop” note.)
 - Fender Classic Series ’50s Stratocaster: “I never liked this one. It sounded
   flat, with no energy and not much of a Strat sound.”
 - Fender Hot Rod Deluxe: traded the Mesa for it and a bit of money; kept it a
