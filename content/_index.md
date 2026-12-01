@@ -1,4 +1,1 @@
----
-title: Matthew Cree
----
-I’ve tried lots of [headphones](/headphones/) over the years, have a small [watch collection](/watches/), have experimented with far too many [chairs](/chairs/), and I used to play [guitar](/guitars/) a lot more than I do now. I like [music](/music/), [photography](/photographs/), and have a few [toy software projects](/playthings/). You can also look at my [GitHub](https://github.com/mattcree) or email [mattcree@proton.me](mailto:mattcree@proton.me). And yes, I do like the [Designers Republic website](https://www.thedesignersrepublic.com/).
+I used to play [guitar](/guitars/) a lot more than I do now, and I’ve had far too many [chairs](/chairs/). This is where I keep notes on the [headphones](/headphones/), [watches](/watches/), chairs and guitars I’ve owned, with some [photographs](/photographs/), [music](/music/) and a few [toy software projects](/playthings/). You can find me on [GitHub](https://github.com/mattcree) or at [mattcree@proton.me](mailto:mattcree@proton.me). And yes, I do like the [Designers Republic website](https://www.thedesignersrepublic.com/).

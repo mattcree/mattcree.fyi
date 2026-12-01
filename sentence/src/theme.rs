@@ -98,7 +98,7 @@ pub struct Page<'a> {
 }
 
 pub fn page(site: &Site, theme: &Theme, p: &Page<'_>) -> Markup {
-    let full_title = if p.url == "/" { site.title.clone() } else { format!("{}, {}", p.title, site.title) };
+    let full_title = if p.url == "/" { site.title.clone() } else { format!("{} \u{2013} {}", p.title, site.title) };
     let canonical = format!("{}{}", site.url, p.url);
     html! {
         (DOCTYPE)

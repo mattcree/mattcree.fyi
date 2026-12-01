@@ -1,10 +1,10 @@
 # Site-wide settings. Everything else lives in the folders next to this file.
-title: Matthew Cree
+title: Cree
 # At the top of every page, linking home. The home page's sentence follows it.
-greeting: Hello, my name is Matthew Cree.
+greeting: Hello, I’m Matt Cree, a programmer from Northern Ireland.
 url: https://mattcree.fyi
 language: en-GB
-description: Headphones, watches, chairs, guitars, music and photographs.
+description: Matt Cree, a programmer from Northern Ireland. Notes on headphones, watches, chairs and guitars, and photographs.
 
 # Colours, used as CSS custom properties (--ground, --ink, ...).
 colours:
