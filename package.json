@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "dev": "npm run build && npx -y serve public",
-    "deploy": "npm run build && wrangler deploy",
-    "preview": "wrangler dev"
+    "build": "cargo run --release --quiet",
+    "dev": "DRAFTS=1 wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.148.0"
-  }
+  },
+  "description": "Deploys mattcree.fyi with Wrangler. The site itself is built by the Rust generator in sentence/."
 }

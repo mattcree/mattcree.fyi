@@ -1,0 +1,11 @@
+[workspace]
+members = ["sentence"]
+resolver = "3"
+
+# Photos are resized in pure Rust; keep dependencies optimised even in debug builds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

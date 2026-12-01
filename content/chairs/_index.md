@@ -1,0 +1,7 @@
+---
+title: Chairs
+colours:
+  ground: "#dde6c6"
+  muted: "#5b6a40"
+  plate: "#c9d5ad"
+---

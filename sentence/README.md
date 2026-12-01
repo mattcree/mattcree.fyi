@@ -1,0 +1,148 @@
+# sentence
+
+A static site generator for sites written as sentences. Each page opens with a
+sentence that types itself in, and links inside that sentence are how you
+move around. A greeting stays at the top of every page and leads home. Each
+section can have its own colours, and the background fades from one page's
+colours to the next as you follow links.
+
+Nothing in the generator is specific to one person. Point it at a folder with
+a `site.yaml` and some Markdown files and it builds the site.
+
+```sh
+cargo run --release -p sentence -- [SITE_DIR] [--out dist] [--drafts]
+```
+
+`DRAFTS=1` in the environment has the same effect as `--drafts`.
+
+## A site
+
+```text
+site.yaml                         settings (below)
+content/_index.md                 the home page's sentence
+content/404.md                    optional not-found page
+content/<section>/_index.md       a section: its title, sentence and colours
+content/<section>/<slug>/index.md an entry, with its photos beside it
+static/                           copied as is (favicon.svg, robots.txt, _headers…)
+theme/                            optional: replaces any of the default theme's files
+```
+
+Folder names are lowercase letters, digits and hyphens. They become the
+addresses: `content/guitars/telecaster/` is published at `/guitars/telecaster/`.
+
+### site.yaml
+
+```yaml
+title: Ada Lovelace
+greeting: Hello, I'm Ada.          # at the top of every page, linking home
+url: https://example.com
+language: en-GB
+description: Engines, poetry and photographs.
+colours:                           # all five are required here
+  ground: "#f4ec9c"                # background
+  ink: "#2e2c27"                   # links and post text
+  muted: "#6d6334"                 # the rest of each sentence
+  accent: "#e0337f"                # cursor, hover, the word being typed
+  plate: "#ddd28a"                 # behind photos while they load
+typing: 42                         # ms per word; 0 turns typing off
+words:                             # optional; the generator's own words
+  and: and
+  since: since
+  filed: Filed under
+  mentioned: Mentioned in
+  empty: Nothing here yet.
+  not_found: There’s nothing at this address.
+  months: [January, February, …]
+```
+
+Unknown keys are errors, so a typo stops the build and names the file.
+
+### The home page
+
+`content/_index.md` holds the home page's sentence as ordinary Markdown. Its
+links are the site's navigation:
+
+```markdown
+I collect [headphones](/headphones/) and take [photographs](/photographs/).
+```
+
+The build fails on a link that leads nowhere. It also notes any section the
+home page doesn't link to.
+
+### Sections
+
+A folder with an `_index.md` is a section. Its page shows the greeting, its
+sentence (or its title), then its entries, either as a sentence of titles or
+as a gallery of photos.
+
+```yaml
+---
+title: Photographs
+view: gallery          # list (the default) or gallery
+colours:               # any of the five, over the site's
+  ground: "#e3e0ea"
+  muted: "#5f5a72"
+---
+Things I've seen, mostly in [Belfast](/belfast/).
+```
+
+### Entries
+
+An entry is a folder with an `index.md`. Its section folder is its first tag,
+and `tags` adds it to other sections. Every tag gets a page, whether or not it
+has a folder.
+
+```yaml
+---
+title: Fender Telecaster
+owned: 2015-03/..      # ISO 8601: 2015, 2015/2019, or 2015-03/.. for "since"
+date: 2025-01-14       # when written or taken; defaults to the first commit
+tags: [music]
+description: For link previews.
+image: front.jpg       # cover photo; defaults to the first photo in the text
+draft: true            # only built with --drafts
+---
+Bought it in a shop in [Belfast](/belfast/).
+
+![The front of the guitar](front.jpg "An optional caption")
+```
+
+Photos are ordinary Markdown images, written as paths relative to the entry.
+The generator resizes them to WebP at 640, 1280, 1920 and 2560 pixels wide.
+It publishes only those copies, without the originals or any of their
+metadata, which includes GPS position. Resized photos are cached by content
+hash in `.cache/img`. An entry whose text is nothing but photos is shown as a
+photograph rather than a post.
+
+Ordinary links between entries become backlinks. An entry linked from another
+says "Mentioned in …" at the end.
+
+Any other file in an entry folder, such as a PDF, is published beside the
+entry's page.
+
+## Output
+
+The output has one minified HTML page per section and per entry. Each page
+inlines its CSS and the small script that types the sentence in. The output
+also includes:
+
+- the resized photos in `/img/`
+- the fonts in `/fonts/`
+- `feed.xml` (Atom)
+- `sitemap.xml`
+- `404.html`
+
+Without JavaScript the sentence is simply there. The typing also stays off
+for people who ask for reduced motion.
+
+## The theme
+
+The default theme is built into the binary. It has four parts:
+
+- `style.css`
+- `fade.js`, which runs in `<head>` and starts each page in the previous page's colours
+- `type.js`, which types the sentence in
+- Instrument Sans (SIL Open Font License) in `fonts/`
+
+To replace any of these, put a file of the same name in the site's `theme/`
+folder. A site that has its own `theme/fonts/` folder uses only those fonts.

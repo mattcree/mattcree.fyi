@@ -1,0 +1,270 @@
+//! Turns content into pages. Every page begins with the greeting from
+//! `site.yaml`, which stays put and links home, then the page's own sentence:
+//!
+//! - home: the sentence in `content/_index.md`
+//! - section: its own sentence (or its title), then its entries
+//! - entry: "Title, since 2019. Filed under a and b."
+
+use std::{collections::HashMap, fmt::Write};
+
+use anyhow::Result;
+
+use crate::{
+    config::{Palette, Site},
+    content::{Content, Entry, Section, View},
+    images::{ImageStore, Picture},
+    links, markdown,
+    text::{interval, list, month_year, smart},
+    theme::{self, Theme, sizes},
+};
+
+/// An entry with its Markdown rendered and its links worked out.
+pub struct Rendered<'a> {
+    pub entry: &'a Entry,
+    pub html: String,
+    pub cover: Option<&'a Picture>,
+    /// The body is only photos: shown as a photograph rather than a post.
+    pub is_photo: bool,
+    /// Indexes of entries that link here.
+    pub backlinks: Vec<usize>,
+}
+
+/// Resizes every photo the entries use.
+pub fn process_photos(content: &Content, images: &mut ImageStore) -> Result<()> {
+    images.process(content.entries.iter().flat_map(|e| {
+        let mut photos = markdown::local_photos(&e.body, &e.dir);
+        photos.extend(e.image.as_ref().map(|i| e.dir.join(i)));
+        photos
+    }))
+}
+
+/// Renders each entry, once its photos are processed.
+pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore) -> Result<Vec<Rendered<'a>>> {
+    let covers: Vec<_> = content.entries.iter().map(|e| e.image.as_ref().map(|i| e.dir.join(i))).collect();
+    if let Some((e, c)) =
+        content.entries.iter().zip(&covers).find(|(_, c)| c.as_ref().is_some_and(|c| images.get(c).is_none()))
+    {
+        anyhow::bail!(
+            "{}: image {} wasn't found",
+            e.url,
+            c.as_ref().map(|c| c.display().to_string()).unwrap_or_default()
+        );
+    }
+
+    let mut rendered: Vec<Rendered<'a>> = content
+        .entries
+        .iter()
+        .zip(covers)
+        .map(|(e, cover)| {
+            let is_photo = markdown::only_photos(&e.body);
+            let cover = cover.or_else(|| markdown::local_photos(&e.body, &e.dir).into_iter().next());
+            let photos = markdown::Photos {
+                store: images,
+                dir: &e.dir,
+                sizes: if is_photo { sizes::PHOTO } else { sizes::POST },
+                eager_first: true,
+            };
+            Rendered {
+                entry: e,
+                html: markdown::render(&e.body, Some(&photos)),
+                cover: cover.and_then(|c| images.get(&c)),
+                is_photo,
+                backlinks: Vec::new(),
+            }
+        })
+        .collect();
+
+    // Backlinks, from ordinary links between entries.
+    let by_url: HashMap<&str, usize> = content.entries.iter().enumerate().map(|(i, e)| (e.url.as_str(), i)).collect();
+    let mut found = Vec::new();
+    for (from, r) in rendered.iter().enumerate() {
+        for href in links::references(&r.html) {
+            let target = links::site_path(&href, &r.entry.url, "https://site.invalid")
+                .and_then(|p| by_url.get(links::as_page(&p).as_str()).copied());
+            if let Some(to) = target.filter(|&to| to != from) {
+                found.push((to, from));
+            }
+        }
+    }
+    for (to, from) in found {
+        if !rendered[to].backlinks.contains(&from) {
+            rendered[to].backlinks.push(from);
+        }
+    }
+    Ok(rendered)
+}
+
+pub struct Page {
+    pub url: String,
+    /// Output path relative to the output folder.
+    pub file: String,
+    pub html: String,
+    pub noindex: bool,
+}
+
+pub fn build(site: &Site, theme: &Theme, content: &Content, entries: &[Rendered<'_>]) -> Vec<Page> {
+    let b = Builder {
+        site,
+        theme,
+        content,
+        entries,
+        greeting: format!(r#"<a class="keep" href="/">{}</a>"#, theme::esc(&smart(&site.greeting))),
+    };
+    let mut pages = vec![b.home()];
+    pages.extend(content.sections.values().map(|s| b.section(s)));
+    pages.extend(entries.iter().map(|r| b.entry(r)));
+    pages.push(b.not_found());
+    pages
+}
+
+struct Builder<'a> {
+    site: &'a Site,
+    theme: &'a Theme,
+    content: &'a Content,
+    entries: &'a [Rendered<'a>],
+    /// The greeting as a link home.
+    greeting: String,
+}
+
+impl Builder<'_> {
+    fn make(&self, file: Option<&str>, p: &theme::Page<'_>) -> Page {
+        Page {
+            url: p.url.to_owned(),
+            file: file.map_or_else(|| format!("{}index.html", &p.url[1..]), str::to_owned),
+            noindex: p.noindex,
+            html: theme::page(self.site, self.theme, p).into_string(),
+        }
+    }
+
+    fn palette(&self, section: Option<&Section>) -> Palette {
+        section.map_or_else(|| self.site.colours.clone(), |s| s.colours.over(&self.site.colours))
+    }
+
+    fn home(&self) -> Page {
+        let lead = format!(r#"<span class="keep">{}</span>"#, theme::esc(&smart(&self.site.greeting)));
+        let home = &self.content.home;
+        self.make(
+            None,
+            &theme::Page {
+                url: "/",
+                title: home.meta.title.as_deref().unwrap_or(&self.site.title),
+                description: home.meta.description.as_deref(),
+                image: None,
+                palette: self.site.colours.clone(),
+                say: greet(&markdown::render(home.body.trim(), None), &lead),
+                after: String::new(),
+                noindex: false,
+            },
+        )
+    }
+
+    fn section(&self, s: &Section) -> Page {
+        let w = &self.site.words;
+        let members: Vec<&Rendered<'_>> = self.entries.iter().filter(|r| r.entry.tags.contains(&s.name)).collect();
+        let own = if s.body.trim().is_empty() {
+            format!("<p>{}.</p>", theme::esc(&smart(&s.title)))
+        } else {
+            markdown::render(s.body.trim(), None)
+        };
+        let mut say = greet(&own, &self.greeting);
+        let mut after = String::new();
+        if members.is_empty() {
+            let _ = write!(say, "<p>{}</p>", theme::esc(&w.empty));
+        } else if s.view == View::Gallery {
+            let tiles: Vec<theme::Tile<'_>> = members
+                .iter()
+                .filter_map(|r| {
+                    r.cover.map(|picture| theme::Tile { url: &r.entry.url, title: smart(&r.entry.title), picture })
+                })
+                .collect();
+            after = theme::gallery(&tiles);
+        } else {
+            let titles: Vec<String> =
+                members.iter().map(|r| theme::link(&r.entry.url, &smart(&r.entry.title))).collect();
+            let _ = write!(say, "<p>{}.</p>", list(&titles, w));
+        }
+        self.make(
+            None,
+            &theme::Page {
+                url: &s.url,
+                title: &s.title,
+                description: s.description.as_deref(),
+                image: None,
+                palette: self.palette(Some(s)),
+                say,
+                after,
+                noindex: false,
+            },
+        )
+    }
+
+    fn entry(&self, r: &Rendered<'_>) -> Page {
+        let (w, e) = (&self.site.words, r.entry);
+        let when = match (&e.owned, &e.date) {
+            (Some(o), _) => Some(interval(o, w)),
+            (None, Some(d)) if r.is_photo => Some(month_year(d, w)),
+            _ => None,
+        };
+        let filed = if e.tags.is_empty() {
+            String::new()
+        } else {
+            let tags: Vec<String> = e.tags.iter().map(|t| theme::link(&format!("/{t}/"), t)).collect();
+            format!(" {} {}.", theme::esc(&w.filed), list(&tags, w))
+        };
+        let title = theme::esc(&smart(&e.title));
+        let when = when.map(|x| format!(", {}", theme::esc(&x))).unwrap_or_default();
+        let refs = if r.backlinks.is_empty() {
+            String::new()
+        } else {
+            let from: Vec<String> = r
+                .backlinks
+                .iter()
+                .map(|&i| &self.entries[i].entry)
+                .map(|b| theme::link(&b.url, &smart(&b.title)))
+                .collect();
+            format!(r#"<p class="refs">{} {}.</p>"#, theme::esc(&w.mentioned), list(&from, w))
+        };
+        let kind = if r.is_photo { "photo" } else { "post" };
+        self.make(
+            None,
+            &theme::Page {
+                url: &e.url,
+                title: &e.title,
+                description: e.description.as_deref(),
+                image: r.cover.map(|c| c.standard().url.as_str()),
+                palette: self.palette(e.section.as_ref().and_then(|s| self.content.sections.get(s))),
+                say: greet(&format!("<p>{title}{when}.{filed}</p>"), &self.greeting),
+                after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
+                noindex: false,
+            },
+        )
+    }
+
+    fn not_found(&self) -> Page {
+        let (title, body) = self.content.not_found.as_ref().map_or_else(
+            || ("Not found".to_owned(), format!("<p>{}</p>", theme::esc(&self.site.words.not_found))),
+            |d| (d.meta.title.clone().unwrap_or_else(|| "Not found".into()), markdown::render(d.body.trim(), None)),
+        );
+        self.make(
+            Some("404.html"),
+            &theme::Page {
+                url: "/404",
+                title: &title,
+                description: None,
+                image: None,
+                palette: self.site.colours.clone(),
+                say: greet(&body, &self.greeting),
+                after: String::new(),
+                noindex: true,
+            },
+        )
+    }
+}
+
+/// Puts `lead` in front of the first paragraph of a sentence.
+fn greet(html: &str, lead: &str) -> String {
+    match html.strip_prefix("<p>") {
+        Some(rest) => format!("<p>{lead} {rest}"),
+        None => format!("<p>{lead}</p>{html}"),
+    }
+}

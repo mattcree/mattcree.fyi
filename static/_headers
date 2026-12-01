@@ -1,0 +1,6 @@
+# Photo names carry a hash of the photo, so an address never changes content.
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+# Font names don't, so they're cached for a month rather than for good.
+/fonts/*
+  Cache-Control: public, max-age=2592000

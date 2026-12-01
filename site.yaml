@@ -1,0 +1,26 @@
+# Site-wide settings. Everything else lives in the folders next to this file.
+title: Matthew Cree
+# At the top of every page, linking home. The home page's sentence follows it.
+greeting: Hello, my name is Matthew Cree.
+url: https://mattcree.fyi
+language: en-GB
+description: Headphones, watches, chairs, guitars, music and photographs.
+
+# Colours, used as CSS custom properties (--ground, --ink, ...).
+colours:
+  ground: "#f4ec9c"   # background
+  ink: "#2e2c27"      # links and post text
+  muted: "#6d6334"    # the rest of each sentence
+  accent: "#e0337f"   # cursor, hover, the word being typed
+  plate: "#ddd28a"    # behind photos while they load
+
+# Milliseconds per word for the typed-in sentence. 0 turns typing off.
+typing: 42
+
+# The few words the build writes itself.
+words:
+  and: and
+  since: since
+  filed: Filed under
+  mentioned: Mentioned in
+  empty: Nothing here yet.
