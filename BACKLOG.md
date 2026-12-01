@@ -63,3 +63,9 @@ Things said while adding photos, held back until entries get a line of text:
   but wanted to try other things.
 - Yamaha THR5: just wasn’t for me.
 - Peavey Classic VTX: “Bodhisattva” written down the side.
+- Gretsch Electromatic G5122: “One of my most regretted sales. I needed
+  something more versatile and more at home with distortion, and the Gretsch was
+  so strong and characterful that it almost stood out too much. But it had an
+  amazing glassy sound. Those Filter’Tron pickups are something else.”
+- Harley Benton TE-90FLT: got it partly for its Filter’Tron-style pickups,
+  wanting something like the Gretsch’s sound again. (Link to the Gretsch.)
