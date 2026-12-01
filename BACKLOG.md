@@ -49,3 +49,16 @@ fits the site being about memories of things.
 - Transclusion: quoting another entry's opening sentence in place, linked back.
 - The CV, redesigned on its own: more creative, but clear about the details
   that matter. The old data and renderer are in `cv/`.
+
+## Lines for entries, when we add text
+
+Things said while adding photos, held back until entries get a line of text:
+
+- Martin DXK2: laminate, more like a tabletop than solid wood.
+- Fender Classic Series ’50s Stratocaster: I really didn’t like this guitar.
+- Fender Hot Rod Deluxe: traded the Mesa for it and a bit of money; kept it a
+  short while, then realised all I wanted was a small amp I could play loud.
+- Boss Katana-Mini: where I started going towards mini amps; pretty impressed,
+  but wanted to try other things.
+- Yamaha THR5: just wasn’t for me.
+- Peavey Classic VTX: “Bodhisattva” written down the side.
