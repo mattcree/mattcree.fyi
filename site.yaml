@@ -1,7 +1,8 @@
 # Site-wide settings. Everything else lives in the folders next to this file.
 title: Cree
-# At the top of every page, linking home. The home page's sentence follows it.
-greeting: Hello, I’m Matt Cree, a programmer from Northern Ireland.
+# At the top of every page but home, linking home. The home page introduces
+# itself in content/_index.md.
+greeting: Hello, I’m Matt Cree.
 url: https://mattcree.fyi
 language: en-GB
 description: Matt Cree, a programmer from Northern Ireland. Notes on headphones, watches, chairs and guitars, and photographs.

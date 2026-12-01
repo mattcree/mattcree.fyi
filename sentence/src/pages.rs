@@ -1,7 +1,8 @@
-//! Turns content into pages. Every page begins with the greeting from
-//! `site.yaml`, which stays put and links home, then the page's own sentence:
+//! Turns content into pages. Every page but home begins with the greeting
+//! from `site.yaml`, which stays put and links home, then the page's own
+//! sentence:
 //!
-//! - home: the sentence in `content/_index.md`
+//! - home: the sentence in `content/_index.md`, with no greeting in front
 //! - section: its own sentence (or its title), then its entries
 //! - entry: "Title, since 2019. Filed under a and b."
 
@@ -136,12 +137,22 @@ impl Builder<'_> {
         }
     }
 
+    /// A section's own sentence, inline: from its `_index.md`, or its title.
+    fn sentence(s: &Section) -> String {
+        if s.body.trim().is_empty() {
+            format!("{}.", theme::esc(&smart(&s.title)))
+        } else {
+            inline(&markdown::render(s.body.trim(), None)).to_owned()
+        }
+    }
+
     fn palette(&self, section: Option<&Section>) -> Palette {
         section.map_or_else(|| self.site.colours.clone(), |s| s.colours.over(&self.site.colours))
     }
 
+    /// The home page is its own sentence, with no greeting in front: it's
+    /// where the greeting would lead, so it can introduce itself in full.
     fn home(&self) -> Page {
-        let lead = format!(r#"<span class="keep">{}</span>"#, theme::esc(&smart(&self.site.greeting)));
         let home = &self.content.home;
         self.make(
             None,
@@ -151,7 +162,7 @@ impl Builder<'_> {
                 description: home.meta.description.as_deref(),
                 image: None,
                 palette: self.site.colours.clone(),
-                say: greet(&markdown::render(home.body.trim(), None), &lead),
+                say: markdown::render(home.body.trim(), None),
                 after: String::new(),
                 noindex: false,
             },
@@ -161,12 +172,7 @@ impl Builder<'_> {
     fn section(&self, s: &Section) -> Page {
         let w = &self.site.words;
         let members: Vec<&Rendered<'_>> = self.entries.iter().filter(|r| r.entry.tags.contains(&s.name)).collect();
-        let own = if s.body.trim().is_empty() {
-            format!("<p>{}.</p>", theme::esc(&smart(&s.title)))
-        } else {
-            markdown::render(s.body.trim(), None)
-        };
-        let mut say = greet(&own, &self.greeting);
+        let mut say = format!("<p>{} {}</p>", self.greeting, here(&Self::sentence(s), &s.url));
         let mut after = String::new();
         if members.is_empty() {
             let _ = write!(say, "<p>{}</p>", theme::esc(&w.empty));
@@ -205,12 +211,17 @@ impl Builder<'_> {
             (None, Some(d)) if r.is_photo => Some(month_year(d, w)),
             _ => None,
         };
-        let filed = if e.tags.is_empty() {
-            String::new()
-        } else {
-            let tags: Vec<String> = e.tags.iter().map(|t| theme::link(&format!("/{t}/"), t)).collect();
-            format!(" {} {}.", theme::esc(&w.filed), list(&tags, w))
-        };
+        // The section's sentence is the breadcrumb; other tags are listed after.
+        let section = e.section.as_ref().and_then(|s| self.content.sections.get(s));
+        let crumb = section.map(|s| format!("{} ", Self::sentence(s))).unwrap_or_default();
+        let others: Vec<String> = e
+            .tags
+            .iter()
+            .filter(|t| Some(*t) != e.section.as_ref())
+            .map(|t| theme::link(&format!("/{t}/"), t))
+            .collect();
+        let filed =
+            if others.is_empty() { String::new() } else { format!(" {} {}.", theme::esc(&w.filed), list(&others, w)) };
         let title = theme::esc(&smart(&e.title));
         let when = when.map(|x| format!(", {}", theme::esc(&x))).unwrap_or_default();
         let refs = if r.backlinks.is_empty() {
@@ -232,8 +243,8 @@ impl Builder<'_> {
                 title: &e.title,
                 description: e.description.as_deref(),
                 image: r.cover.map(|c| c.standard().url.as_str()),
-                palette: self.palette(e.section.as_ref().and_then(|s| self.content.sections.get(s))),
-                say: greet(&format!("<p>{title}{when}.{filed}</p>"), &self.greeting),
+                palette: self.palette(section),
+                say: format!("<p>{} {crumb}{title}{when}.{filed}</p>", self.greeting),
                 after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
                 noindex: false,
             },
@@ -261,10 +272,57 @@ impl Builder<'_> {
     }
 }
 
+/// A one-paragraph sentence without its `<p>`, so it can run on from another.
+fn inline(html: &str) -> &str {
+    let html = html.trim();
+    match html.strip_prefix("<p>").and_then(|h| h.strip_suffix("</p>")) {
+        Some(inner) if !inner.contains("<p>") => inner,
+        _ => html,
+    }
+}
+
+/// Marks links to the current page as where you are, rather than links.
+fn here(html: &str, url: &str) -> String {
+    let open = format!(r#"<a href="{url}">"#);
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(i) = rest.find(&open) {
+        let after = &rest[i + open.len()..];
+        let Some(end) = after.find("</a>") else { break };
+        out.push_str(&rest[..i]);
+        out.push_str(r#"<span class="here">"#);
+        out.push_str(&after[..end]);
+        out.push_str("</span>");
+        rest = &after[end + 4..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Puts `lead` in front of the first paragraph of a sentence.
 fn greet(html: &str, lead: &str) -> String {
     match html.strip_prefix("<p>") {
         Some(rest) => format!("<p>{lead} {rest}"),
         None => format!("<p>{lead}</p>{html}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn marks_the_current_page() {
+        let html = r#"I've had a few <a href="/cars/">cars</a> and <a href="/chairs/">chairs</a>."#;
+        assert_eq!(
+            here(html, "/cars/"),
+            r#"I've had a few <span class="here">cars</span> and <a href="/chairs/">chairs</a>."#
+        );
+    }
+
+    #[test]
+    fn inlines_one_paragraph() {
+        assert_eq!(inline("<p>One.</p>\n"), "One.");
+        assert_eq!(inline("<p>One.</p><p>Two.</p>"), "<p>One.</p><p>Two.</p>");
     }
 }

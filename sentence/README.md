@@ -34,7 +34,7 @@ addresses: `content/guitars/telecaster/` is published at `/guitars/telecaster/`.
 
 ```yaml
 title: Ada Lovelace
-greeting: Hello, I'm Ada.          # at the top of every page, linking home
+greeting: Hello, I'm Ada.          # at the top of every other page, linking home
 url: https://example.com
 language: en-GB
 description: Engines, poetry and photographs.
@@ -59,11 +59,14 @@ Unknown keys are errors, so a typo stops the build and names the file.
 
 ### The home page
 
-`content/_index.md` holds the home page's sentence as ordinary Markdown. Its
-links are the site's navigation:
+`content/_index.md` holds the home page's sentence as ordinary Markdown. The
+greeting isn't added in front of it, so the home page can introduce itself at
+more length than the greeting does on every other page. Its links are the
+site's navigation:
 
 ```markdown
-I collect [headphones](/headphones/) and take [photographs](/photographs/).
+Hello, I'm Ada, a mathematician from London. I collect [headphones](/headphones/)
+and take [photographs](/photographs/).
 ```
 
 The build fails on a link that leads nowhere. It also notes any section the
@@ -73,7 +76,9 @@ home page doesn't link to.
 
 A folder with an `_index.md` is a section. Its page shows the greeting, its
 sentence (or its title), then its entries, either as a sentence of titles or
-as a gallery of photos.
+as a gallery of photos. The section's sentence is also the breadcrumb on its
+entries' pages, between the greeting and the entry's own sentence. A link to
+the page you're on is shown as where you are instead of as a link.
 
 ```yaml
 ---
@@ -83,7 +88,7 @@ colours:               # any of the five, over the site's
   ground: "#e3e0ea"
   muted: "#5f5a72"
 ---
-Things I've seen, mostly in [Belfast](/belfast/).
+I take [photographs](/photographs/), mostly in [Belfast](/belfast/).
 ```
 
 ### Entries

@@ -9,9 +9,15 @@
   const ms = Number(say.dataset.ms) || 0;
   const words = [];
   let timer = 0;
+  let finished = false;
 
+  // Runs once, whether typing ends by itself or a key or tap cuts it short.
   const done = () => {
+    if (finished) return;
+    finished = true;
     clearInterval(timer);
+    removeEventListener('keydown', done);
+    say.removeEventListener('pointerdown', done);
     for (const w of words) w.className = 'w';
     const caret = document.createElement('span');
     caret.className = 'caret';
@@ -57,7 +63,7 @@
       if (i < words.length) words[i++].className = 'w cur';
       else done();
     }, ms);
-    addEventListener('keydown', done, { once: true });
-    say.addEventListener('pointerdown', done, { once: true });
+    addEventListener('keydown', done);
+    say.addEventListener('pointerdown', done);
   }
 }

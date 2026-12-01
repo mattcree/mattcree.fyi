@@ -39,6 +39,8 @@ img { display: block; max-width: 100%; height: auto; background: var(--plate); }
 }
 .say p { margin: 0; text-wrap: pretty; }
 .say p + p { margin-top: .5em; }
+/* A link to the page you're on: where you are, not somewhere to go. */
+.say .here { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: .06em; text-underline-offset: .12em; }
 .say .w.hid { visibility: hidden; }
 .say .w.cur, .say .w.cur a { color: var(--accent); }
 .caret {
