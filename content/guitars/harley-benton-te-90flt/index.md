@@ -1,5 +1,5 @@
 ---
-title: Harley Benton TE
+title: Harley Benton TE-90FLT
 date: 2024-08-10
 owned: 2024/..
 ---
