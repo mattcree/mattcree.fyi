@@ -1,12 +1,18 @@
 // Runs straight after the sentence, before the first paint, so nothing
 // flashes. Types the sentence in a word at a time, then shows what follows
 // it. A key press or a tap on the sentence finishes at once. The greeting
-// (.keep) is only typed on the first page of a visit. Without JavaScript, or
-// with reduced motion, the page is simply there.
+// (.keep) is only typed on the first page of a visit. Only the first sentence
+// someone sees is typed at the site's pace; after that, on any page or a
+// later visit, typing runs at a quarter of it, just enough to show the
+// movement. Without JavaScript, or with reduced motion, the page is simply
+// there.
 {
   const say = document.currentScript.previousElementSibling;
   const root = document.documentElement;
-  const ms = Number(say.dataset.ms) || 0;
+  const pace = Number(say.dataset.ms) || 0;
+  let typedBefore = root.classList.contains('seen');
+  try { typedBefore ||= localStorage.getItem('typed') === '1'; } catch {}
+  const ms = typedBefore ? Math.round(pace / 4) : pace;
   const words = [];
   let timer = 0;
   let finished = false;
@@ -24,6 +30,7 @@
     caret.setAttribute('aria-hidden', 'true');
     (say.lastElementChild || say).append(caret);
     root.classList.add('typed');
+    try { localStorage.setItem('typed', '1'); } catch {}
   };
 
   root.classList.add('t');
