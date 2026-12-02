@@ -82,6 +82,8 @@
 // and moving the pointer looks around it; another click zooms out. Esc, the
 // close button or a click beside the photo closes it. The address follows
 // the photo open (#against-the-door), so a link can open it directly.
+// Opening a photo is a step in the browser's history: Back closes it, and
+// moving between photos replaces that step rather than adding more.
 addEventListener('DOMContentLoaded', () => {
   const photos = [...document.querySelectorAll('.after figure img')];
   if (!photos.length || !window.HTMLDialogElement) return;
@@ -143,7 +145,7 @@ addEventListener('DOMContentLoaded', () => {
     caption.textContent = text ? text.textContent : '';
     caption.hidden = !text;
     box.classList.toggle('captioned', !!text);
-    if (figure.id) history.replaceState(null, '', '#' + figure.id);
+    if (figure.id && box.open) history.replaceState({ photo: true }, '', '#' + figure.id);
     box.style.setProperty('--lb-ground', figure.dataset.deep || '#1c1a17');
     box.style.setProperty('--lb-text', figure.dataset.ground || root.getPropertyValue('--ground'));
     // Fetch the photos either side, so moving to them is instant.
@@ -157,21 +159,32 @@ addEventListener('DOMContentLoaded', () => {
   };
   // Moving: the photo fades out, the next is put in its place and decoded,
   // then fades in. A quick run of presses only shows the last.
+  // Quick presses add up: each moves the target on, and only the last shows.
   let turn = 0;
+  let target = 0;
   const move = async (d) => {
     const mine = ++turn;
+    if (!big.classList.contains('out')) target = at;
+    target += d;
     big.classList.add('out');
     await new Promise((r) => setTimeout(r, 140));
     if (mine !== turn) return;
-    show(at + d);
+    show(target);
     try { await big.decode(); } catch {}
     if (mine === turn) big.classList.remove('out');
   };
   const many = photos.length > 1;
   back.hidden = next.hidden = !many;
+  // Opening adds a history step for Back to undo.
+  const open = (i) => {
+    show(i); // before showModal, so it doesn't rewrite the page's own entry
+    box.showModal();
+    const id = photos[at].closest('figure').id;
+    history.pushState({ photo: true }, '', id ? '#' + id : location.href);
+  };
   photos.forEach((img, i) => {
     img.classList.add('opens');
-    img.addEventListener('click', () => { show(i); box.showModal(); });
+    img.addEventListener('click', () => open(i));
   });
   back.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
@@ -181,20 +194,32 @@ addEventListener('DOMContentLoaded', () => {
   big.addEventListener('dragstart', (e) => e.preventDefault());
   box.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
   box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
+  // However it's closed (Esc, the button, a click beside it), closing takes
+  // back the step opening added, unless Back itself did the closing.
   box.addEventListener('close', () => {
     unzoom();
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (history.state && history.state.photo) history.back();
   });
-  // A link to a photo opens it.
   const fromAddress = () => {
     const id = decodeURIComponent(location.hash.slice(1));
-    const i = id ? photos.findIndex((img) => img.closest('figure').id === id) : -1;
-    if (i < 0) return;
-    show(i);
-    if (!box.open) box.showModal();
+    return id ? photos.findIndex((img) => img.closest('figure').id === id) : -1;
   };
-  fromAddress();
-  addEventListener('hashchange', fromAddress);
+  // Back and Forward open and close photos to match the address.
+  addEventListener('popstate', () => {
+    const i = fromAddress();
+    if (i >= 0) {
+      if (!box.open) box.showModal();
+      show(i);
+    } else if (box.open) {
+      box.close();
+    }
+  });
+  // A link to a photo opens it, with the page itself one step back.
+  const linked = fromAddress();
+  if (linked >= 0) {
+    history.replaceState(null, '', location.pathname + location.search);
+    open(linked);
+  }
   // A click on the ground around the photo, not on it or a button, closes.
   box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); });
   // Listened for on the page, so the keys work however the photo was opened.
