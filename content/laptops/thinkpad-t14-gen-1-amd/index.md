@@ -1,5 +1,6 @@
 ---
 title: Lenovo ThinkPad T14 Gen 1 (AMD)
+owned: ../2024
 date: 2022-02-22
 ---
 I’m pretty sure this came with a Ryzen 4650. It was a pretty decently fast computer; a very good computer, really. The only reason I sold it is that I wanted a convertible, one of the Yoga series.
