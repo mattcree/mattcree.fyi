@@ -1,7 +1,7 @@
 //! Small pieces of English (or whatever `words` says) the generator assembles,
 //! and the formats it accepts for dates.
 
-use crate::config::Words;
+use crate::config::{Owned, Words};
 
 /// Curly quotes, dashes and ellipses for plain text such as titles. Markdown
 /// bodies get the same from the Markdown parser.
@@ -52,15 +52,28 @@ pub fn month_year(iso: &str, words: &Words) -> String {
     }
 }
 
-/// An ISO 8601 interval in words: `2019` → 2019, `2019/..` → since 2019,
-/// `../2021` → until 2021, `2019/2023` → 2019–2023.
+/// An entry's `owned` dates as a sentence, e.g. "I had a Gibson SG from 2011
+/// to 2021.", in whichever of `forms` suits the interval. `title` is used as
+/// given (already escaped, if it's going into HTML).
 #[must_use]
-pub fn interval(iso: &str, words: &Words) -> String {
-    match iso.split_once('/') {
-        None => month_year(iso, words),
-        Some((from, "..")) => format!("{} {}", words.since, month_year(from, words)),
-        Some(("..", to)) => format!("{} {}", words.until, month_year(to, words)),
-        Some((from, to)) => format!("{}\u{2013}{}", month_year(from, words), month_year(to, words)),
+pub fn owned(iso: &str, title: &str, forms: &Owned, words: &Words) -> String {
+    let (form, from, to) = match iso.split_once('/') {
+        None => (&forms.within, iso, ""),
+        Some((from, "..")) => (&forms.since, from, ""),
+        Some(("..", to)) => (&forms.until, "", to),
+        Some((from, to)) => (&forms.during, from, to),
+    };
+    form.replace("{a}", article(title))
+        .replace("{title}", title)
+        .replace("{from}", &month_year(from, words))
+        .replace("{to}", &month_year(to, words))
+}
+
+/// "an" before a vowel ("an IKEA Strandmon", "an Ibanez"), otherwise "a".
+fn article(title: &str) -> &'static str {
+    match title.chars().next().map(|c| c.to_ascii_lowercase()) {
+        Some('a' | 'e' | 'i' | 'o' | 'u') => "an",
+        _ => "a",
     }
 }
 
@@ -103,6 +116,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn owned_sentences() {
+        let (f, w) = (Owned::default(), Words::default());
+        assert_eq!(owned("2011/2021", "Gibson SG", &f, &w), "I had a Gibson SG from 2011 to 2021.");
+        assert_eq!(owned("2024", "IKEA Strandmon", &f, &w), "I had an IKEA Strandmon in 2024.");
+        assert_eq!(owned("2026-08/..", "Steelcase Cobi", &f, &w), "I’ve had a Steelcase Cobi since August 2026.");
+        assert_eq!(owned("../2026-10", "BodyBilt", &f, &w), "I had a BodyBilt until October 2026.");
+    }
+
+    #[test]
     fn smart_quotes_and_dashes() {
         assert_eq!(
             smart("It's \"fine\" -- really --- ok..."),
@@ -123,11 +145,6 @@ mod tests {
 
     #[test]
     fn intervals() {
-        let w = Words::default();
-        assert_eq!(interval("2019", &w), "2019");
-        assert_eq!(interval("2019-03/..", &w), "since March 2019");
-        assert_eq!(interval("2012-03/2020", &w), "March 2012\u{2013}2020");
-        assert_eq!(interval("../2021", &w), "until 2021");
         assert!(is_interval("../2021") && !is_interval("../.."));
         assert!(is_interval("2019/2023") && is_interval("2019-03/..") && is_interval("2019"));
         assert!(!is_interval("2023/2019") && !is_interval("2019-13") && !is_interval("19"));

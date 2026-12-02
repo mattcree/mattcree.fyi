@@ -47,8 +47,11 @@ colours:                           # all five are required here
 typing: 42                         # ms per word; 0 turns typing off
 words:                             # optional; the generator's own words
   and: and
-  since: since
-  until: until
+  owned:                           # how an entry's owned dates are said
+    during: I had {a} {title} from {from} to {to}.
+    in: I had {a} {title} in {from}.
+    since: I’ve had {a} {title} since {from}.
+    until: I had {a} {title} until {to}.
   filed: Filed under
   mentioned: Mentioned in
   empty: Nothing here yet.

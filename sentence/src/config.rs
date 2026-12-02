@@ -139,8 +139,6 @@ fn is_colour(s: &str) -> bool {
 #[serde(deny_unknown_fields, default)]
 pub struct Words {
     pub and: String,
-    pub since: String,
-    pub until: String,
     pub filed: String,
     pub mentioned: String,
     pub empty: String,
@@ -148,19 +146,73 @@ pub struct Words {
     pub photos: String,
     pub not_found: String,
     pub months: Vec<String>,
+    /// How an entry with `owned` dates is said.
+    pub owned: Owned,
+}
+
+/// The sentence for an entry with `owned` dates, one form for each kind of
+/// interval. `{a}` is "a" or "an" to suit the title, `{title}` the title,
+/// `{from}` and `{to}` the dates in words. A section can reword any of them
+/// (places: "I lived in {title} from {from} to {to}.").
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Owned {
+    /// `2019/2023`
+    pub during: String,
+    /// `2019`
+    #[serde(rename = "in")]
+    pub within: String,
+    /// `2019/..`
+    pub since: String,
+    /// `../2023`
+    pub until: String,
+}
+
+impl Default for Owned {
+    fn default() -> Self {
+        Owned {
+            during: "I had {a} {title} from {from} to {to}.".into(),
+            within: "I had {a} {title} in {from}.".into(),
+            since: "I’ve had {a} {title} since {from}.".into(),
+            until: "I had {a} {title} until {to}.".into(),
+        }
+    }
+}
+
+/// A section's rewording of any of [`Owned`]'s forms.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OwnedOverride {
+    pub during: Option<String>,
+    #[serde(rename = "in")]
+    pub within: Option<String>,
+    pub since: Option<String>,
+    pub until: Option<String>,
+}
+
+impl OwnedOverride {
+    /// These forms, with any not given taken from `base`.
+    #[must_use]
+    pub fn over(&self, base: &Owned) -> Owned {
+        Owned {
+            during: self.during.clone().unwrap_or_else(|| base.during.clone()),
+            within: self.within.clone().unwrap_or_else(|| base.within.clone()),
+            since: self.since.clone().unwrap_or_else(|| base.since.clone()),
+            until: self.until.clone().unwrap_or_else(|| base.until.clone()),
+        }
+    }
 }
 
 impl Default for Words {
     fn default() -> Self {
         Words {
             and: "and".into(),
-            since: "since".into(),
-            until: "until".into(),
             filed: "Filed under".into(),
             mentioned: "Mentioned in".into(),
             empty: "Nothing here yet.".into(),
             photos: "Photos".into(),
             not_found: "There’s nothing at this address.".into(),
+            owned: Owned::default(),
             months: [
                 "January",
                 "February",

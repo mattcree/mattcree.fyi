@@ -4,7 +4,7 @@
 //!
 //! - home: the sentence in `content/_index.md`, with no greeting in front
 //! - section: its own sentence (or its title), then its entries
-//! - entry: "Title, since 2019. Filed under a and b." An entry with a photo
+//! - entry: "I’ve had a Title since 2019. Filed under a and b." An entry with a photo
 //!   takes its colours from the photo (see `images::Tint`), not its section.
 
 use std::{collections::HashMap, fmt::Write};
@@ -16,7 +16,7 @@ use crate::{
     content::{Content, Entry, Section, View},
     images::{ImageStore, Picture},
     links, markdown,
-    text::{interval, list, month_year, smart},
+    text::{self, list, month_year, smart},
     theme::{self, Theme, sizes},
 };
 
@@ -237,11 +237,6 @@ impl Builder<'_> {
 
     fn entry(&self, r: &Rendered<'_>) -> Page {
         let (w, e) = (&self.site.words, r.entry);
-        let when = match (&e.owned, &e.date) {
-            (Some(o), _) => Some(interval(o, w)),
-            (None, Some(d)) if r.is_photo => Some(month_year(d, w)),
-            _ => None,
-        };
         // The section's sentence is the breadcrumb; other tags are listed after.
         let section = e.section.as_ref().and_then(|s| self.content.sections.get(s));
         let crumb = section.map(|s| format!("{} ", Self::sentence(s))).unwrap_or_default();
@@ -253,8 +248,19 @@ impl Builder<'_> {
             .collect();
         let filed =
             if others.is_empty() { String::new() } else { format!(" {} {}.", theme::esc(&w.filed), list(&others, w)) };
-        let title = theme::esc(&smart(&e.title));
-        let when = when.map(|x| format!(", {}", theme::esc(&x))).unwrap_or_default();
+        // With `owned` dates the entry is a sentence ("I had a Gibson SG from
+        // 2011 to 2021."), worded by its section if it likes; otherwise its
+        // title, with a photo's date.
+        let headline = match (&e.owned, &e.date) {
+            (Some(o), _) => {
+                let forms = section.map_or_else(|| w.owned.clone(), |s| s.owned.over(&w.owned));
+                theme::esc(&smart(&text::owned(o, &e.title, &forms, w)))
+            }
+            (None, Some(d)) if r.is_photo => {
+                format!("{}, {}.", theme::esc(&smart(&e.title)), theme::esc(&month_year(d, w)))
+            }
+            _ => format!("{}.", theme::esc(&smart(&e.title))),
+        };
         let refs = if r.backlinks.is_empty() {
             String::new()
         } else {
@@ -278,17 +284,17 @@ impl Builder<'_> {
                 palette: r
                     .cover
                     .map_or_else(|| self.palette(section), |c| Palette::from(&c.tint).over(&self.palette(section))),
-                say: self.say(&crumb, &title, &when, &filed, &r.note),
+                say: self.say(&crumb, &headline, &filed, &r.note),
                 after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
                 noindex: false,
             },
         )
     }
 
-    /// An entry's sentence: greeting, breadcrumb, "Title, years." and any
+    /// An entry's sentence: greeting, breadcrumb, "I had a Title from …" and any
     /// tags, then a note's first paragraph running on and the rest after it.
-    fn say(&self, crumb: &str, title: &str, when: &str, filed: &str, note: &[String]) -> String {
-        let mut say = format!("<p>{} {crumb}{title}{when}.{filed}", self.greeting);
+    fn say(&self, crumb: &str, headline: &str, filed: &str, note: &[String]) -> String {
+        let mut say = format!("<p>{} {crumb}{headline}{filed}", self.greeting);
         let mut rest = note.iter();
         if let Some(first) = rest.next() {
             let _ = write!(say, " {}", inline(first));

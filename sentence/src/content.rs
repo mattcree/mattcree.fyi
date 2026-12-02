@@ -21,7 +21,10 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Deserializer, de};
 use walkdir::WalkDir;
 
-use crate::{config::Palette, text};
+use crate::{
+    config::{OwnedOverride, Palette},
+    text,
+};
 
 /// A Markdown file split into its front matter and body.
 pub struct Doc<T> {
@@ -55,6 +58,9 @@ struct SectionMeta {
     view: View,
     #[serde(default)]
     colours: Palette,
+    /// Rewords how its entries' `owned` dates are said.
+    #[serde(default)]
+    owned: OwnedOverride,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -82,6 +88,7 @@ pub struct Section {
     pub colours: Palette,
     /// The section's own sentence, Markdown. May be empty.
     pub body: String,
+    pub owned: OwnedOverride,
 }
 
 impl Section {
@@ -95,6 +102,7 @@ impl Section {
             view: View::List,
             colours: Palette::default(),
             body: String::new(),
+            owned: OwnedOverride::default(),
         }
     }
 }
@@ -172,6 +180,7 @@ impl Content {
                         view: doc.meta.view,
                         colours: doc.meta.colours,
                         body: doc.body,
+                        owned: doc.meta.owned,
                     },
                 );
                 continue;

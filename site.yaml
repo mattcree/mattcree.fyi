@@ -21,8 +21,6 @@ typing: 42
 # The few words the build writes itself.
 words:
   and: and
-  since: since
-  until: until
   filed: Filed under
   mentioned: Mentioned in
   empty: Nothing here yet.
