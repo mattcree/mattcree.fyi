@@ -8,3 +8,5 @@ A Frankenstein, made from three X220s I bought on eBay for about £5. I took the
 ![The X220 open on a desk, YouTube in the browser and the i3 status bar along the bottom of the screen](open.jpg)
 
 ![The X220 closed on a desk, its worn black lid with an Erlang sticker beside the ThinkPad badge](the-lid.jpg)
+
+![The X220 closed on its dock, the dock’s row of USB, audio and VGA ports along the front](on-the-dock.jpg)
