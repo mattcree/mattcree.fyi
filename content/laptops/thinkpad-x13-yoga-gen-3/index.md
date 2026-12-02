@@ -12,3 +12,5 @@ It had a 12th generation Intel i5. Honestly, it was extremely unimpressive: not 
 ![The X13 Yoga closed on the red blanket, its dark grey lid with the Lenovo tag and ThinkPad logo](the-lid.jpg)
 
 ![The X13 Yoga’s keyboard backlit in blue on the red blanket](backlit.jpg)
+
+![The X13 Yoga upside down, its base marked “ThinkPad X13 Yoga Gen 3, Carbon Fiber + Magnesium”](underneath.jpg)
