@@ -1,0 +1,10 @@
+---
+title: AKG K702
+date: 2019-07-19
+owned: 2019
+---
+Very comfortable, with a really light clamping force and a great balanced sound. But I’d owned the Beyerdynamic DT 770 Pro and DT 990 Pro, and these weren’t significantly better. I preferred the Beyerdynamics, but I’d recommend the K702 to anyone.
+
+![The AKG K702 lying on a desk mat, its velour pads and open grilles facing up](on-the-desk.jpg)
+
+![Close up of the K702’s silver grille, printed “Reference Headphones K702”](the-grille.jpg)
