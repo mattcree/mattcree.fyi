@@ -1,8 +1,10 @@
 ---
 title: Lenovo ThinkPad X61
-date: 2016-11-02
+date: 2016-09-18
 ---
 Bog standard. I think it had 4GB of RAM and whichever Core 2 Duo was in the middle of the pack.
+
+![The X61 open on a patterned red rug, the Windows lock screen showing 17:50, Sunday 18 September](on-the-rug.jpg)
 
 ![The ThinkPad X61 open on a desk, screen off, its red TrackPoint in the middle of the keyboard](open.jpg)
 
