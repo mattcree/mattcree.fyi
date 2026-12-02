@@ -1,7 +1,7 @@
 ---
 title: Herman Miller Embody
 date: 2026-07-16
-owned: 2023/2026-09
+owned: 2024/2026-09
 ---
 The best chair I’ve owned. The padding is pretty thin, but for the most part that didn’t cause much discomfort. The seat depth adjustment was stiff and annoying, but everything else was really good.
 
