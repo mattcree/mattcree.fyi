@@ -8,4 +8,6 @@ The only reason I bought it is that I’d always dreamed of getting a P50, and t
 
 ![The ThinkPad P50 open on a desk beside a mechanical keyboard, its screen dark](on-the-desk.jpg)
 
+![The P50’s BIOS setup, showing a Core i7-6820HQ at 2.7GHz and 32GB of memory](bios.jpg)
+
 ![The P50 closed on the desk, its black lid scuffed and scratched](the-lid.jpg)
