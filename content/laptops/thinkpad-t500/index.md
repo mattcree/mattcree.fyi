@@ -1,0 +1,9 @@
+---
+title: Lenovo ThinkPad T500
+date: 2016-09-09
+---
+I did a lot to this one to improve it. I upgraded the CPU to a Core 2 Duo E8335, which I think was an OEM chip made for Apple’s iMacs, and it had 8GB of RAM and a 120GB SSD. I’m fairly sure I put a new LCD in it as well, a Samsung panel of some sort, and it was much better than the one that came with it.
+
+It was probably one of my favourite laptops overall, but it’s hard to justify pulling it out, because the battery life sucks ass, and by modern standards it just can’t keep up.
+
+![The ThinkPad T500 open on a desk, showing the Windows 10 desktop, with a mouse beside it](on-the-desk.jpg)
