@@ -7,3 +7,5 @@ The white unibody MacBook. This was an amazing computer. The battery life was in
 These were great computers. The only issue I remember is the rubber on the base: it got very dirty very easily, and it could tear away from the plate. Other than that they were solid as a rock, and the MagSafe charger was a great idea. The touchpad as well: this was such a massive step up.
 
 ![The white unibody MacBook open on a desk, the Steam store on its screen and the MagSafe cable plugged in](on-the-desk.jpg)
+
+![The MacBook open on a bedside table, About This Mac showing a 2.26GHz Core 2 Duo and 4GB of memory](about-this-mac.jpg)
