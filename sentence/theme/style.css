@@ -107,22 +107,35 @@ html:has(.lightbox[open]) { overflow: hidden; }
      is wider than the window's shape (--a is the photo's width over height). */
   width: min(100vw, calc(100dvh * var(--a, 1))); height: auto; max-width: none;
   object-fit: contain; cursor: zoom-in; background: transparent;
-  transition: transform .3s ease;
+  transition: transform .3s ease, opacity .14s ease;
 }
 
 .lightbox img.zoomed { cursor: zoom-out; touch-action: none; transition: transform .3s ease, transform-origin .08s linear; }
 .lightbox.captioned img { width: min(100vw, calc((100dvh - 3rem) * var(--a, 1))); }
 .lightbox img:focus { outline: none; }
 .lightbox figcaption { margin: 0; max-width: 40rem; text-align: center; }
+.lightbox img.out { opacity: 0; }
 .lb {
-  position: fixed; z-index: 1; width: 2.75rem; height: 2.75rem; padding: .75rem; border: 0; border-radius: 50%;
-  background: color-mix(in srgb, var(--lb-ground, #1c1a17) 55%, transparent); color: var(--lb-text, #eee); opacity: .8; cursor: pointer;
+  position: fixed; z-index: 1; border: 0; padding: 0; background: none;
+  color: var(--lb-text, #eee); cursor: pointer;
 }
-.lb:hover, .lb:focus-visible { color: var(--accent); opacity: 1; }
-.lb svg { display: block; width: 100%; height: 100%; }
-.lb.close { top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); }
-.lb.back { left: max(.75rem, env(safe-area-inset-left, 0px)); top: calc(50% - 1.375rem); }
-.lb.next { right: max(.75rem, env(safe-area-inset-right, 0px)); top: calc(50% - 1.375rem); }
+.lb svg { display: block; width: 1.25rem; height: 1.25rem; }
+/* Close: a small button in the corner. */
+.lb.close {
+  top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); z-index: 2;
+  width: 2.75rem; height: 2.75rem; padding: .75rem; border-radius: 50%; opacity: .8;
+  background: color-mix(in srgb, var(--lb-ground, #1c1a17) 55%, transparent);
+}
+.lb.close svg { width: 100%; height: 100%; }
+/* Previous and next: the left and right thirds of the window, full height,
+   with the arrow drawn at the edge. The middle third zooms. */
+.lb.back, .lb.next { top: 0; bottom: 0; width: 33.34vw; display: flex; align-items: center; opacity: .55; }
+.lb.back { left: 0; justify-content: flex-start; padding-left: max(1rem, env(safe-area-inset-left, 0px)); cursor: w-resize; }
+.lb.next { right: 0; justify-content: flex-end; padding-right: max(1rem, env(safe-area-inset-right, 0px)); cursor: e-resize; }
+.lb.back svg, .lb.next svg { padding: .6rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: color-mix(in srgb, var(--lb-ground, #1c1a17) 55%, transparent); }
+.lb:hover, .lb:focus-visible { opacity: 1; }
+.lb:hover svg, .lb:focus-visible svg { color: var(--accent); }
+.lightbox.zoomed .lb.back, .lightbox.zoomed .lb.next { pointer-events: none; opacity: 0; }
 
 /* Who links here. */
 .refs { max-width: 34rem; margin: 2.4rem 0 0; font-size: 1.1875rem; line-height: 1.55; }

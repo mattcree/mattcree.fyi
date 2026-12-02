@@ -76,8 +76,9 @@
 }
 
 // A click on a photo shows it filling the window, on a deep shade of its own
-// colour, worked out from it when the site is built. Arrows or the arrow keys
-// move through the page's photos. A click on the photo zooms into that spot,
+// colour, worked out from it when the site is built. The left and right
+// thirds of the window, or the arrow keys, move through the page's photos,
+// one fading into the next once it has loaded. A click on the photo zooms into that spot,
 // and moving the pointer looks around it; another click zooms out. Esc, the
 // close button or a click beside the photo closes it. The address follows
 // the photo open (#against-the-door), so a link can open it directly.
@@ -106,6 +107,7 @@ addEventListener('DOMContentLoaded', () => {
   let area = null;
   const unzoom = () => {
     zoomed = false;
+    box.classList.remove('zoomed');
     big.classList.remove('zoomed');
     big.style.transform = '';
   };
@@ -123,6 +125,7 @@ addEventListener('DOMContentLoaded', () => {
     aim(e);
     big.style.transform = `scale(${scale})`;
     big.classList.add('zoomed');
+    box.classList.add('zoomed');
     zoomed = true;
   };
   const show = (i) => {
@@ -143,6 +146,26 @@ addEventListener('DOMContentLoaded', () => {
     if (figure.id) history.replaceState(null, '', '#' + figure.id);
     box.style.setProperty('--lb-ground', figure.dataset.deep || '#1c1a17');
     box.style.setProperty('--lb-text', figure.dataset.ground || root.getPropertyValue('--ground'));
+    // Fetch the photos either side, so moving to them is instant.
+    for (const d of [1, -1]) {
+      const near = photos[(at + d + photos.length) % photos.length];
+      const pre = new Image();
+      pre.sizes = '100vw';
+      pre.srcset = near.getAttribute('srcset') || '';
+      pre.src = near.getAttribute('src');
+    }
+  };
+  // Moving: the photo fades out, the next is put in its place and decoded,
+  // then fades in. A quick run of presses only shows the last.
+  let turn = 0;
+  const move = async (d) => {
+    const mine = ++turn;
+    big.classList.add('out');
+    await new Promise((r) => setTimeout(r, 140));
+    if (mine !== turn) return;
+    show(at + d);
+    try { await big.decode(); } catch {}
+    if (mine === turn) big.classList.remove('out');
   };
   const many = photos.length > 1;
   back.hidden = next.hidden = !many;
@@ -150,8 +173,8 @@ addEventListener('DOMContentLoaded', () => {
     img.classList.add('opens');
     img.addEventListener('click', () => { show(i); box.showModal(); });
   });
-  back.addEventListener('click', () => show(at - 1));
-  next.addEventListener('click', () => show(at + 1));
+  back.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
   close.addEventListener('click', () => box.close());
   big.addEventListener('click', (e) => (zoomed ? unzoom() : zoom(e)));
   box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
@@ -174,8 +197,8 @@ addEventListener('DOMContentLoaded', () => {
   // Listened for on the page, so the keys work however the photo was opened.
   addEventListener('keydown', (e) => {
     if (!box.open) return;
-    if (e.key === 'ArrowRight' && many) { e.preventDefault(); show(at + 1); }
-    if (e.key === 'ArrowLeft' && many) { e.preventDefault(); show(at - 1); }
+    if (e.key === 'ArrowRight' && many) { e.preventDefault(); move(1); }
+    if (e.key === 'ArrowLeft' && many) { e.preventDefault(); move(-1); }
   });
 
   // A reel: rows of photos that fill the width exactly, like a justified
