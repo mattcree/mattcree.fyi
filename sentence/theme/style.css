@@ -90,7 +90,7 @@ figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
    it is (--w and --h are its size). On a phone they stack. */
 .reel { display: flex; flex-wrap: wrap; gap: .75rem; }
 .reel figure { position: relative; flex: none; margin: 0; }
-.reel img { height: min(70vh, calc(var(--h) * 1.25)); width: auto; max-width: 100%; }
+.reel img { height: min(70vh, calc(var(--h) * 1.25)); width: auto; max-width: 100%; max-height: none; }
 .reel figcaption { max-width: 34rem; }
 @media (max-width: 40rem) {
   .reel { flex-direction: column; gap: 1.5rem; }
