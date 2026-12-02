@@ -14,3 +14,5 @@ If I had one criticism, it’s that the fabric on mine felt cheap and rough, and
 ![The Freedom by a washing machine in 2022, its brown seat and back showing their wear](by-the-washing-machine.jpg)
 
 ![The Freedom at a desk by a window with fern-print curtains](at-the-desk.jpg)
+
+![The Freedom at a standing desk by a window with vertical blinds](by-the-blinds.jpg)
