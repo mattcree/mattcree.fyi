@@ -9,3 +9,5 @@ It had a 3rd generation Ryzen, and an interesting hinge that doubled as the lapt
 ![The ZenBook open on the desk beside a mug of coffee and a pair of headphones, a green canyon on its lock screen](beside-the-mug.jpg)
 
 ![The ZenBook’s backlit keyboard, with a numpad glowing on the touchpad below it](the-numpad.jpg)
+
+![The ZenBook upside down, its silver underside with the UM431D model label](underneath.jpg)
