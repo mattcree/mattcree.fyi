@@ -2,4 +2,8 @@
 title: 2022 Volkswagen ID.3
 date: 2026-11-07
 ---
+It’s my first foray into electric cars, and so far so good. It’s really fun to drive and feels really planted on the road. Even though it’s the slowest of the ID.3s on paper, it’s still pretty fast and can really get a move on when you need it to.
+
+It’s actually pretty big as well. It seems to be a real issue with EVs that the non-SUV ones are quite small a lot of the time, but this one has an interesting distribution of space: the cabin feels about the same size as the Passat’s, and the boot is about the same size as a Golf’s.
+
 ![The grey ID.3 parked on gravel by an old iron gate, autumn leaves on the grass](on-the-gravel.jpg)
