@@ -8,4 +8,6 @@ These had the [PowerBook](/laptops/powerbook-g4-12/)’s awful internal design p
 
 ![The white MacBook open on a cluttered desk under a bigger monitor playing a film](on-the-desk.jpg)
 
+![The white MacBook running Windows XP in Parallels on the monitor above it](running-windows.jpg)
+
 ![The white MacBook closed on a blue duvet, its Apple logo on the lid and the MagSafe cable trailing behind](the-lid.jpg)
