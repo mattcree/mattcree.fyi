@@ -86,12 +86,15 @@ addEventListener('DOMContentLoaded', () => {
   const svg = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
   const box = document.createElement('dialog');
   box.className = 'lightbox';
-  box.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure>
+  box.innerHTML = `<figure><span class="frame"><img alt=""></span><figcaption></figcaption></figure>
     <button type="button" class="lb close" aria-label="Close">${svg('M3 3l10 10M13 3 3 13')}</button>
     <button type="button" class="lb back" aria-label="Previous photo">${svg('M10 3 5 8l5 5')}</button>
     <button type="button" class="lb next" aria-label="Next photo">${svg('M6 3l5 5-5 5')}</button>`;
   document.body.append(box);
   const big = box.querySelector('img');
+  // The glow around the photo is the photo itself, blurred (see style.css).
+  const frame = box.querySelector('.frame');
+  big.addEventListener('load', () => frame.style.setProperty('--src', `url("${big.currentSrc}")`));
   // Opening focuses the photo, not the close button, so nothing lights up.
   big.tabIndex = -1;
   big.autofocus = true;
@@ -102,22 +105,22 @@ addEventListener('DOMContentLoaded', () => {
   // Zoom: the photo is scaled from the point under the pointer, and asks for
   // a file large enough to stay sharp at that size.
   let zoomed = false;
-  let frame = null;
+  let area = null;
   const unzoom = () => {
     zoomed = false;
     big.classList.remove('zoomed');
     big.style.transform = '';
   };
   const aim = (e) => {
-    if (!frame) return;
-    const x = Math.min(1, Math.max(0, (e.clientX - frame.left) / frame.width));
-    const y = Math.min(1, Math.max(0, (e.clientY - frame.top) / frame.height));
+    if (!area) return;
+    const x = Math.min(1, Math.max(0, (e.clientX - area.left) / area.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - area.top) / area.height));
     big.style.transformOrigin = `${x * 100}% ${y * 100}%`;
   };
   const zoom = (e) => {
-    frame = big.getBoundingClientRect();
-    const scale = Math.min(4, Math.max(2.5, big.naturalWidth / frame.width));
-    big.sizes = Math.ceil(frame.width * scale) + 'px';
+    area = big.getBoundingClientRect();
+    const scale = Math.min(4, Math.max(2.5, big.naturalWidth / area.width));
+    big.sizes = Math.ceil(area.width * scale) + 'px';
     aim(e);
     big.style.transform = `scale(${scale})`;
     big.classList.add('zoomed');

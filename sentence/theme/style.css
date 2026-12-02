@@ -106,13 +106,18 @@ html:has(.lightbox[open]) { overflow: hidden; }
   height: 100dvh; width: auto; max-width: calc(100vw - 7rem);
   object-fit: contain; cursor: zoom-in; background: transparent;
   transition: transform .3s ease;
-  /* Feathered edges: the photo fades into its ground on every side. */
-  --feather: clamp(1.5rem, 6%, 4.5rem);
-  mask-image:
-    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
-  mask-composite: intersect;
 }
+/* The photo spills past its edges: a blurred copy of it behind, larger, fading
+   out into the ground, so the photo seems to light the space around it. */
+.lightbox .frame { position: relative; display: block; isolation: isolate; }
+.lightbox .frame::before {
+  content: ""; position: absolute; inset: -6% -18%; z-index: -1; pointer-events: none;
+  background: var(--src) center / 100% 100% no-repeat;
+  filter: blur(3rem) saturate(1.15); opacity: .55;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  transition: opacity .3s ease;
+}
+.lightbox .frame:has(img.zoomed)::before { opacity: 0; }
 .lightbox img.zoomed { cursor: zoom-out; touch-action: none; transition: transform .3s ease, transform-origin .08s linear; }
 .lightbox.captioned img { height: calc(100dvh - 3rem); }
 .lightbox img:focus { outline: none; }
