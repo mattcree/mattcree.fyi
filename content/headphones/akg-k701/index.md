@@ -8,3 +8,5 @@ Honestly much the same as the [K702](/headphones/akg-k702/), and I’m not sure 
 ![The white AKG K701 held up side on, showing its silver grille and headband](in-hand.jpg)
 
 ![The K701 in its box, behind a clear front](in-the-box.jpg)
+
+![The K701 boxed, from above, “K701 Premium Class Reference Headphones” printed on the front](box-from-above.jpg)
