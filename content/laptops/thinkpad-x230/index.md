@@ -9,3 +9,5 @@ A really nice computer, with a mid-range i5 and 8GB of RAM. Honestly, the keyboa
 I took the knobbly sticker off the touchpad, which I think you had to do immediately, because it was such a disgusting texture.
 
 ![The X230 open on a desk with the touchpad’s textured sticker peeled off](on-the-desk.jpg)
+
+![A close-up of the X230’s touchpad, smooth and scuffed now the textured sticker is gone](the-touchpad.jpg)
