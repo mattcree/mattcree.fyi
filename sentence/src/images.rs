@@ -173,11 +173,11 @@ fn tint(img: &image::RgbImage) -> Tint {
     let hue = y.atan2(x).to_degrees().rem_euclid(360.0);
     let colourful = if count > 0.0 { sum_w / count } else { 0.0 };
     let s = if w_near > 0.0 { s_near / w_near } else { 0.0 };
-    // How much colour to carry: none for a grey photo, up to a soft pastel.
-    let strength = (colourful / 0.12).clamp(0.0, 1.0);
-    let ground_s = 0.05 + (s * 0.45).min(0.30) * strength;
-    let muted_s = 0.08 + (s * 0.40).min(0.28) * strength;
-    Tint { ground: hex(hue, ground_s, 0.86), muted: hex(hue, muted_s, 0.30), plate: hex(hue, ground_s, 0.78) }
+    // How much colour to carry: little for a grey photo, up to a clear pastel.
+    let strength = (colourful / 0.06).clamp(0.0, 1.0);
+    let ground_s = 0.08 + (s * 0.9).min(0.55) * strength;
+    let muted_s = 0.12 + (s * 0.6).min(0.40) * strength;
+    Tint { ground: hex(hue, ground_s, 0.83), muted: hex(hue, muted_s, 0.36), plate: hex(hue, ground_s, 0.74) }
 }
 
 #[allow(clippy::many_single_char_names)] // the usual names in colour maths
