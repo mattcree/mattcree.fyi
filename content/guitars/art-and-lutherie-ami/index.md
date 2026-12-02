@@ -10,3 +10,5 @@ owned: 2005/2008
 ![The Ami on a bed, its sunburst top and inlaid rosette](on-the-bed.jpg)
 
 ![The Ami’s headstock, with the Art & Lutherie logo](headstock.jpg)
+
+![The Ami lying on a white duvet, beside a pair of headphones, with another guitar leaning by the radiator](on-the-duvet.jpg)
