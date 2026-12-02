@@ -14,7 +14,7 @@
 :root { --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color-scheme: light; }
 * { box-sizing: border-box; }
 /* fade.ts gives a page the previous page's colours to start from; they ease into this one's. */
-html { background-color: var(--ground); color: var(--muted); transition: background-color .9s ease, color .9s ease; }
+html { background-color: var(--ground); color: var(--muted); }
 html.seen { animation: arrive 1.2s ease; }
 @keyframes arrive { from { background-color: var(--from-ground); color: var(--from-muted); } }
 body {
@@ -108,4 +108,4 @@ figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
 .gallery img { height: clamp(5.5rem, 12vw, 9rem); width: auto; transition: filter .2s, outline-color .2s; outline: 2px solid transparent; outline-offset: 3px; }
 .gallery a:hover img, .gallery a:focus-visible img { outline-color: var(--accent); }
 
-@media (prefers-reduced-motion: reduce) { html.seen, .caret { animation: none; } html, .t .after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.seen, .caret { animation: none; } .t .after { transition: none; } }

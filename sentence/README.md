@@ -124,8 +124,7 @@ photograph rather than a post.
 An entry with a photo takes its colours from it rather than from its section:
 a pale ground in the photo's main hue, with text in a darker shade of it.
 An entry whose text is only photos shows them in rows that fill the width,
-each about a screen tall (stacked on a phone). The page sits in the colours
-of the photo most in view, fading as you scroll.
+each about a screen tall (stacked on a phone).
 
 Ordinary links between entries become backlinks. An entry linked from another
 says "Mentioned in …" at the end.

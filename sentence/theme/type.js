@@ -147,30 +147,5 @@ addEventListener('DOMContentLoaded', () => {
   addEventListener('resize', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(layAll); });
   if (document.fonts) document.fonts.ready.then(layAll);
 
-  // The page sits in the colours of the photo most in view (worked out from
-  // each photo when the site is built), fading as you scroll. The next page
-  // fades from wherever this one ended up.
-  const root = document.documentElement;
-  for (const reel of reels) {
-    const figures = [...reel.querySelectorAll('figure')];
-    if (figures.length < 2 || !('IntersectionObserver' in window)) continue;
-    const seen = new Map();
-    let current = figures[0];
-    const show = () => {
-      const best = Math.max(...figures.map((f) => seen.get(f) || 0));
-      const figure = figures.find((f) => (seen.get(f) || 0) >= best - 0.01);
-      if (!figure || figure === current) return;
-      current = figure;
-      for (const name of ['ground', 'muted', 'plate']) root.style.setProperty('--' + name, figure.dataset[name]);
-      try {
-        sessionStorage.setItem('colours', JSON.stringify({ ground: figure.dataset.ground, muted: figure.dataset.muted }));
-      } catch {}
-    };
-    const watch = new IntersectionObserver((changes) => {
-      for (const c of changes) seen.set(c.target, c.intersectionRatio);
-      show();
-    }, { threshold: [0, 0.25, 0.5, 0.75, 0.95, 1] });
-    for (const f of figures) watch.observe(f);
-  }
 });
 

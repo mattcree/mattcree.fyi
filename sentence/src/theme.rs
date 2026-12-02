@@ -167,16 +167,14 @@ pub struct Shown<'a> {
 /// each row about as tall as the screen has room for (type.js works the rows
 /// out; without it they simply wrap). On a phone they stack. A small old photo
 /// is shown at most a quarter larger than it is, so it sits shorter rather
-/// than blurred. Each carries its tint, and the page takes the colours of the
-/// photo most in view.
+/// than blurred.
 pub fn reel(photos: &[Shown<'_>], label: &str) -> String {
     html! {
         div class="reel" role="group" aria-label=(label) {
             @for (i, p) in photos.iter().enumerate() {
                 @let pic = p.picture;
                 @let aspect = f64::from(pic.width) / f64::from(pic.height.max(1));
-                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" }
-                    data-ground=(pic.tint.ground) data-muted=(pic.tint.muted) data-plate=(pic.tint.plate) {
+                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" } {
                     (picture(pic, p.alt, &format!("(max-width: 40rem) calc(100vw - 32px), calc(70vh * {aspect:.3})"), i == 0))
                     @if let Some(c) = p.caption { figcaption { (c) } }
                 }
