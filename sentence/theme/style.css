@@ -101,16 +101,18 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease; }
 .lightbox::backdrop { background: transparent; }
 @keyframes lb-in { from { opacity: 0; } }
-.lightbox figure { margin: 0; display: grid; justify-items: center; align-content: center; gap: .6rem; width: 100%; height: 100%; }
+.lightbox figure { margin: 0; display: grid; justify-items: center; align-content: center; gap: .6rem; width: 100%; height: 100%; overflow: hidden; }
 .lightbox img {
-  height: calc(100dvh - 1.5rem); width: auto; max-width: calc(100vw - 7rem);
-  object-fit: contain; cursor: pointer; background: transparent;
+  height: 100dvh; width: auto; max-width: calc(100vw - 7rem);
+  object-fit: contain; cursor: zoom-in; background: transparent;
+  transition: transform .3s ease;
 }
-.lightbox.captioned img { height: calc(100dvh - 4.5rem); }
+.lightbox img.zoomed { cursor: zoom-out; touch-action: none; transition: transform .3s ease, transform-origin .08s linear; }
+.lightbox.captioned img { height: calc(100dvh - 3rem); }
 .lightbox img:focus { outline: none; }
 .lightbox figcaption { margin: 0; max-width: 40rem; text-align: center; }
 .lb {
-  position: fixed; width: 2.75rem; height: 2.75rem; padding: .75rem; border: 0; border-radius: 50%;
+  position: fixed; z-index: 1; width: 2.75rem; height: 2.75rem; padding: .75rem; border: 0; border-radius: 50%;
   background: transparent; color: var(--lb-text, #eee); opacity: .7; cursor: pointer;
 }
 .lb:hover, .lb:focus-visible { color: var(--accent); opacity: 1; }

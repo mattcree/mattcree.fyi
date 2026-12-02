@@ -76,9 +76,10 @@
 }
 
 // A click on a photo shows it filling the window, on a deep shade of its own
-// colour, worked out from it when the site is built. Arrows, the arrow keys
-// or a click on the photo move through the page's photos; Esc, the close
-// button or a click beside the photo closes it.
+// colour, worked out from it when the site is built. Arrows or the arrow keys
+// move through the page's photos. A click on the photo zooms into that spot,
+// and moving the pointer looks around it; another click zooms out. Esc, the
+// close button or a click beside the photo closes it.
 addEventListener('DOMContentLoaded', () => {
   const photos = [...document.querySelectorAll('.after figure img')];
   if (!photos.length || !window.HTMLDialogElement) return;
@@ -98,7 +99,32 @@ addEventListener('DOMContentLoaded', () => {
   const [close, back, next] = box.querySelectorAll('button');
   const root = getComputedStyle(document.documentElement);
   let at = 0;
+  // Zoom: the photo is scaled from the point under the pointer, and asks for
+  // a file large enough to stay sharp at that size.
+  let zoomed = false;
+  let frame = null;
+  const unzoom = () => {
+    zoomed = false;
+    big.classList.remove('zoomed');
+    big.style.transform = '';
+  };
+  const aim = (e) => {
+    if (!frame) return;
+    const x = Math.min(1, Math.max(0, (e.clientX - frame.left) / frame.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - frame.top) / frame.height));
+    big.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+  };
+  const zoom = (e) => {
+    frame = big.getBoundingClientRect();
+    const scale = Math.min(4, Math.max(2.5, big.naturalWidth / frame.width));
+    big.sizes = Math.ceil(frame.width * scale) + 'px';
+    aim(e);
+    big.style.transform = `scale(${scale})`;
+    big.classList.add('zoomed');
+    zoomed = true;
+  };
   const show = (i) => {
+    unzoom();
     at = (i + photos.length) % photos.length;
     const img = photos[at];
     const figure = img.closest('figure');
@@ -123,7 +149,9 @@ addEventListener('DOMContentLoaded', () => {
   back.addEventListener('click', () => show(at - 1));
   next.addEventListener('click', () => show(at + 1));
   close.addEventListener('click', () => box.close());
-  big.addEventListener('click', () => (many ? show(at + 1) : box.close()));
+  big.addEventListener('click', (e) => (zoomed ? unzoom() : zoom(e)));
+  box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
+  box.addEventListener('close', unzoom);
   // A click on the ground around the photo, not on it or a button, closes.
   box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); });
   box.addEventListener('keydown', (e) => {

@@ -127,6 +127,7 @@ An entry whose text is only photos shows them in rows that fill the width,
 each about a screen tall (stacked on a phone).
 A click on any photo shows it as tall as the window, on a deep shade of its
 own colour, with arrows (and the arrow keys) to move through the page's photos.
+A click on it zooms into that spot, and moving the pointer looks around.
 
 Ordinary links between entries become backlinks. An entry linked from another
 says "Mentioned in …" at the end.
