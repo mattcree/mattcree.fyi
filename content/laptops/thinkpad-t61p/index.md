@@ -8,4 +8,6 @@ I think it ended up being given to somebody, but I’m not too sure where it end
 
 ![The T61p taken apart, its keyboard and palm rest off to show the board, the memory and the Quadro graphics chip](taken-apart.jpg)
 
+![The T61p on a pub table next to a pint of ale and a pair of gloves](in-the-pub.jpg)
+
 ![The T61p open on a desk, its screen off, with a Centrino sticker on the palm rest](on-the-desk.jpg)
