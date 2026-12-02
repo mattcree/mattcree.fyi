@@ -6,6 +6,6 @@ My first MacBook. Apple had just released the Core 2 Duo model, and I bought one
 
 These had the [PowerBook](/laptops/powerbook-g4-12/)’s awful internal design philosophy, except made mostly from plastic instead of aluminium. Not a great combination. They always ended up with broken plastic on the edge of the touchpad, and that happened to mine. The next iteration, the unibody, was such a huge upgrade in quality that it’s a real shame they didn’t just jump straight to that.
 
-![The white MacBook open on a cluttered desk under a bigger monitor playing a film, its own screen blurred](on-the-desk.jpg)
+![The white MacBook open on a cluttered desk under a bigger monitor playing a film](on-the-desk.jpg)
 
 ![The white MacBook closed on a blue duvet, its Apple logo on the lid and the MagSafe cable trailing behind](the-lid.jpg)
