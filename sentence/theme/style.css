@@ -85,8 +85,16 @@ figcaption { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-t
 .full svg { display: block; width: 100%; height: 100%; }
 figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
 
-/* Several photos: the others, small, beneath the one shown. */
+/* Several photos: the others, small, beneath the one shown; on a wide screen,
+   in a column beside it, so a tall photo doesn't stand alone at the left. */
 .strip { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: -1rem; }
+@media (min-width: 48rem) {
+  .viewer { display: flex; align-items: flex-start; gap: 1.25rem; }
+  .viewer figure { margin-bottom: 0; }
+  .viewer figure img { max-height: 76vh; }
+  .strip { flex-direction: column; max-height: 76vh; margin-top: 0; align-content: flex-start; }
+  .strip img { height: 5.5rem; }
+}
 .strip a { display: block; flex: none; }
 .strip img { height: 4.5rem; width: auto; outline: 2px solid transparent; outline-offset: 3px; opacity: .8; transition: opacity .2s, outline-color .2s; }
 .strip a:hover img { opacity: 1; }
