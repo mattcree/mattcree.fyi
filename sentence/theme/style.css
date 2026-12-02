@@ -106,6 +106,12 @@ html:has(.lightbox[open]) { overflow: hidden; }
   height: 100dvh; width: auto; max-width: calc(100vw - 7rem);
   object-fit: contain; cursor: zoom-in; background: transparent;
   transition: transform .3s ease;
+  /* Feathered edges: the photo fades into its ground on every side. */
+  --feather: clamp(1.5rem, 6%, 4.5rem);
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+  mask-composite: intersect;
 }
 .lightbox img.zoomed { cursor: zoom-out; touch-action: none; transition: transform .3s ease, transform-origin .08s linear; }
 .lightbox.captioned img { height: calc(100dvh - 3rem); }
