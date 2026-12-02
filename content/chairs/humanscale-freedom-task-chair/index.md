@@ -8,3 +8,5 @@ One of my favourite simple chairs. It has very few adjustments, but it was prett
 If I had one criticism, it’s that the fabric on mine felt cheap and rough, and that let it down. It had ripped at the front of the seat, which I’ve seen on a lot of them second-hand, so it’s worth looking out for.
 
 ![The Freedom chair in the office, with the SG and the Mérida hanging on the wall behind it](in-the-office.jpg)
+
+![A calico cat curled up asleep on the Freedom’s seat](with-the-cat.jpg)
