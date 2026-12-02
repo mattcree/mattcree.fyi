@@ -7,3 +7,5 @@ Another one with the very mid-range i5 that was available. I forget now where I 
 I used it for a bit, but never really saw the point of this size of laptop. I’d much rather have the 12-inch ultraportables, or the large ThinkPads, 15 inches and up. The 14-inch just never really appealed to me.
 
 ![The T420 seen side-on at the edge of a desk, its worn palm rest and ThinkPad logo catching the light](side-on.jpg)
+
+![The T420 upside down on the desk, its battery sticking out the back](underneath.jpg)
