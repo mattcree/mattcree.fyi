@@ -85,6 +85,27 @@ impl Palette {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Colour(String);
 
+impl Colour {
+    /// A colour the generator worked out itself, as `#rrggbb`.
+    #[must_use]
+    pub fn hex(s: &str) -> Colour {
+        debug_assert!(is_colour(s), "{s}");
+        Colour(s.to_owned())
+    }
+}
+
+impl From<&crate::images::Tint> for Palette {
+    /// A photo's tint as a palette: ground, muted and plate; the rest unset.
+    fn from(t: &crate::images::Tint) -> Palette {
+        Palette {
+            ground: Some(Colour::hex(&t.ground)),
+            muted: Some(Colour::hex(&t.muted)),
+            plate: Some(Colour::hex(&t.plate)),
+            ..Palette::default()
+        }
+    }
+}
+
 impl fmt::Display for Colour {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)

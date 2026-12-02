@@ -4,7 +4,8 @@
 //!
 //! - home: the sentence in `content/_index.md`, with no greeting in front
 //! - section: its own sentence (or its title), then its entries
-//! - entry: "Title, since 2019. Filed under a and b."
+//! - entry: "Title, since 2019. Filed under a and b." An entry with a photo
+//!   takes its colours from the photo (see `images::Tint`), not its section.
 
 use std::{collections::HashMap, fmt::Write};
 
@@ -254,7 +255,10 @@ impl Builder<'_> {
                 title: &e.title,
                 description: e.description.as_deref(),
                 image: r.cover.map(|c| c.standard().url.as_str()),
-                palette: self.palette(section),
+                // A page with a photo sits in the photo's colours; the rest in its section's.
+                palette: r
+                    .cover
+                    .map_or_else(|| self.palette(section), |c| Palette::from(&c.tint).over(&self.palette(section))),
                 say: format!("<p>{} {crumb}{title}{when}.{filed}</p>", self.greeting),
                 after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
                 noindex: false,

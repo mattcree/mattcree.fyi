@@ -1,6 +1,8 @@
 //! Resizes photos to WebP at a few widths, in parallel. Results are cached by
 //! content hash, so only new or changed photos cost anything. Originals are
 //! never published, and nothing of their metadata (EXIF, GPS) is carried over.
+//! Each photo also gets a tint: soft colours drawn from it, for a page to sit
+//! in while the photo is shown.
 
 use std::{
     collections::HashMap,
@@ -37,6 +39,18 @@ pub struct Picture {
     pub height: u32,
     /// Smallest first.
     pub variants: Vec<Variant>,
+    pub tint: Tint,
+}
+
+/// Colours for a page that shows a photo, as `#rrggbb`: a pale ground in the
+/// photo's main hue, a darker shade of it for text, and one between for the
+/// space behind photos while they load. Pale and dark enough to read on,
+/// whatever the photo.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tint {
+    pub ground: String,
+    pub muted: String,
+    pub plate: String,
 }
 
 impl Picture {
@@ -121,7 +135,87 @@ fn make(file: &Path, cache: &Path) -> Result<Picture> {
         }
     }
 
-    Ok(Picture { width: largest, height: scaled(h, w, largest), variants })
+    // The smallest variant is plenty to judge colour from, and cheap to read.
+    let small = image::open(&variants[0].file).context("can't read back the smallest size")?.to_rgb8();
+    Ok(Picture { width: largest, height: scaled(h, w, largest), variants, tint: tint(&small) })
+}
+
+/// The photo's main hue: the strongest in a histogram of hues, each pixel
+/// counted by how colourful it is, so a red guitar on grey carpet reads red.
+/// A photo with little colour gets a near-grey tint in whatever hue it has.
+fn tint(img: &image::RgbImage) -> Tint {
+    const BINS: usize = 24;
+    const BINS_F: f64 = 24.0;
+    let mut weight = [0.0_f64; BINS];
+    let mut sat = [0.0_f64; BINS];
+    let (mut sum_w, mut count) = (0.0, 0.0);
+    for px in img.pixels().step_by(2) {
+        let (h, s, l) = hsl(px.0);
+        let w = s * (1.0 - (2.0 * l - 1.0).abs());
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let bin = ((h / 360.0 * BINS_F) as usize).min(BINS - 1);
+        weight[bin] += w;
+        sat[bin] += w * s;
+        sum_w += w;
+        count += 1.0;
+    }
+    let best = (0..BINS).max_by(|&a, &b| weight[a].total_cmp(&weight[b])).unwrap_or(0);
+    // A weighted mean of the best bin and its neighbours, going round the circle.
+    let (mut x, mut y, mut w_near, mut s_near) = (0.0_f64, 0.0_f64, 0.0, 0.0);
+    for d in [BINS - 1, 0, 1] {
+        let bin = (best + d) % BINS;
+        let angle = (f64::from(u8::try_from(bin).unwrap_or(0)) + 0.5) / BINS_F * std::f64::consts::TAU;
+        x += weight[bin] * angle.cos();
+        y += weight[bin] * angle.sin();
+        w_near += weight[bin];
+        s_near += sat[bin];
+    }
+    let hue = y.atan2(x).to_degrees().rem_euclid(360.0);
+    let colourful = if count > 0.0 { sum_w / count } else { 0.0 };
+    let s = if w_near > 0.0 { s_near / w_near } else { 0.0 };
+    // How much colour to carry: none for a grey photo, up to a soft pastel.
+    let strength = (colourful / 0.12).clamp(0.0, 1.0);
+    let ground_s = 0.05 + (s * 0.45).min(0.30) * strength;
+    let muted_s = 0.08 + (s * 0.40).min(0.28) * strength;
+    Tint { ground: hex(hue, ground_s, 0.86), muted: hex(hue, muted_s, 0.30), plate: hex(hue, ground_s, 0.78) }
+}
+
+#[allow(clippy::many_single_char_names)] // the usual names in colour maths
+fn hsl([r, g, b]: [u8; 3]) -> (f64, f64, f64) {
+    let (r, g, b) = (f64::from(r) / 255.0, f64::from(g) / 255.0, f64::from(b) / 255.0);
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let l = f64::midpoint(max, min);
+    let d = max - min;
+    if d < 1e-9 {
+        return (0.0, 0.0, l);
+    }
+    let s = d / (1.0 - (2.0 * l - 1.0).abs());
+    let h = if (max - r).abs() < 1e-9 {
+        60.0 * ((g - b) / d).rem_euclid(6.0)
+    } else if (max - g).abs() < 1e-9 {
+        60.0 * ((b - r) / d + 2.0)
+    } else {
+        60.0 * ((r - g) / d + 4.0)
+    };
+    (h, s, l)
+}
+
+#[allow(clippy::many_single_char_names)]
+fn hex(h: f64, s: f64, l: f64) -> String {
+    let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
+    let x = c * (1.0 - ((h / 60.0).rem_euclid(2.0) - 1.0).abs());
+    let m = l - c / 2.0;
+    let (r, g, b) = match h {
+        h if h < 60.0 => (c, x, 0.0),
+        h if h < 120.0 => (x, c, 0.0),
+        h if h < 180.0 => (0.0, c, x),
+        h if h < 240.0 => (0.0, x, c),
+        h if h < 300.0 => (x, 0.0, c),
+        _ => (c, 0.0, x),
+    };
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let byte = |v: f64| ((v + m) * 255.0).round().clamp(0.0, 255.0) as u8;
+    format!("#{:02x}{:02x}{:02x}", byte(r), byte(g), byte(b))
 }
 
 fn write_webp(img: &DynamicImage, to: &Path) -> Result<()> {
@@ -178,6 +272,26 @@ mod tests {
     fn slugs() {
         assert_eq!(slug("IMG_2041 (Edit)"), "img-2041-edit");
         assert_eq!(slug("___"), "photo");
+    }
+
+    #[test]
+    fn tints() {
+        // A red guitar on grey: the tint is red, pale and dark enough to read on.
+        let mut img = image::RgbImage::from_pixel(40, 40, image::Rgb([128, 128, 128]));
+        for x in 10..30 {
+            for y in 10..30 {
+                img.put_pixel(x, y, image::Rgb([180, 30, 40]));
+            }
+        }
+        let t = tint(&img);
+        let ground = u32::from_str_radix(&t.ground[1..], 16).unwrap();
+        let (r, g, b) = (ground >> 16, (ground >> 8) & 255, ground & 255);
+        assert!(r > g && r > b && r > 200, "{}", t.ground);
+        // A grey photo: a grey ground.
+        let grey = tint(&image::RgbImage::from_pixel(8, 8, image::Rgb([90, 90, 90])));
+        let bytes = u32::from_str_radix(&grey.ground[1..], 16).unwrap().to_be_bytes();
+        assert!(hsl([bytes[1], bytes[2], bytes[3]]).1 < 0.1, "{}", grey.ground);
+        assert_eq!(hex(0.0, 0.0, 1.0), "#ffffff");
     }
 
     #[test]

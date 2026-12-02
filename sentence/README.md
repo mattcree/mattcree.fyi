@@ -120,6 +120,10 @@ metadata, which includes GPS position. Resized photos are cached by content
 hash in `.cache/img`. An entry whose text is nothing but photos is shown as a
 photograph rather than a post.
 
+An entry with a photo takes its colours from it rather than from its section:
+a pale ground in the photo's main hue, with text in a darker shade of it.
+With several photos, choosing one fades the page into that photo's colours.
+
 Ordinary links between entries become backlinks. An entry linked from another
 says "Mentioned in …" at the end.
 

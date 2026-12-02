@@ -167,7 +167,7 @@ pub struct Shown<'a> {
 
 /// Several photos: the first at the fitted size, all of them small beneath.
 /// Without JavaScript a small one links to its larger file; type.js makes it
-/// take the main place instead.
+/// take the main place instead, and moves the page into its colours.
 pub fn viewer(photos: &[Shown<'_>]) -> String {
     let Some(first) = photos.first() else { return String::new() };
     html! {
@@ -175,7 +175,8 @@ pub fn viewer(photos: &[Shown<'_>]) -> String {
             (PreEscaped(figure(first.picture, first.alt, sizes::PHOTO, first.caption, true)))
             div class="strip" {
                 @for (i, p) in photos.iter().enumerate() {
-                    a href=(p.picture.standard().url) data-caption=[p.caption] aria-current=[(i == 0).then_some("true")] {
+                    a href=(p.picture.standard().url) data-caption=[p.caption] aria-current=[(i == 0).then_some("true")]
+                        data-ground=(p.picture.tint.ground) data-muted=(p.picture.tint.muted) data-plate=(p.picture.tint.plate) {
                         (picture(p.picture, p.alt, sizes::THUMB, false))
                     }
                 }

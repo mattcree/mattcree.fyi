@@ -98,7 +98,18 @@ addEventListener('DOMContentLoaded', () => {
     figure.append(button);
   }
 
-  // Several photos: a small one, chosen, takes the main place.
+  // Several photos: a small one, chosen, takes the main place, and the page
+  // moves into its colours (worked out from the photo when the site is built).
+  // The next page fades from wherever this one ended up.
+  const root = document.documentElement;
+  const colour = (link) => {
+    for (const name of ['ground', 'muted', 'plate']) {
+      if (link.dataset[name]) root.style.setProperty('--' + name, link.dataset[name]);
+    }
+    try {
+      sessionStorage.setItem('colours', JSON.stringify({ ground: link.dataset.ground, muted: link.dataset.muted }));
+    } catch {}
+  };
   for (const viewer of document.querySelectorAll('.viewer')) {
     const figure = viewer.querySelector('figure');
     const main = figure.querySelector('img');
@@ -117,6 +128,7 @@ addEventListener('DOMContentLoaded', () => {
         }
         for (const other of viewer.querySelectorAll('.strip a')) other.removeAttribute('aria-current');
         link.setAttribute('aria-current', 'true');
+        colour(link);
       });
     }
   }
