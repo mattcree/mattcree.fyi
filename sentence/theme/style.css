@@ -75,14 +75,6 @@ figcaption { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-t
 .photo { margin-top: 2.4rem; }
 .photo figure { position: relative; width: fit-content; max-width: 100%; margin: 0 0 2rem; }
 .photo img { max-height: 70vh; max-width: min(100%, 64rem); width: auto; }
-.photo img:fullscreen, .reel img:fullscreen { max-height: none; max-width: none; width: 100%; height: 100%; object-fit: contain; background: #000; }
-.full {
-  position: absolute; right: .6rem; top: .6rem; width: 2.25rem; height: 2.25rem; padding: .5rem;
-  border: 0; border-radius: .3rem; background: var(--ground); color: var(--muted); cursor: pointer; opacity: .85;
-}
-.full:hover, .full:focus-visible { color: var(--accent); opacity: 1; }
-.full svg { display: block; width: 100%; height: 100%; }
-figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
 
 /* A reel: an entry's photos in rows that fill the width, each row about as
    tall as the screen has room for. type.js sizes each photo; without it they
@@ -98,6 +90,30 @@ figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
   .reel img { width: 100%; height: auto; max-width: min(100%, calc(var(--w) * 1.25)); }
 }
 
+/* A photo opened: filling the window, on a ground in its own colours. */
+img.opens { cursor: zoom-in; }
+html:has(.lightbox[open]) { overflow: hidden; }
+.lightbox {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--lb-ground, var(--ground)); color: var(--lb-muted, var(--muted));
+  transition: background-color .5s ease;
+}
+.lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease; }
+.lightbox::backdrop { background: transparent; }
+@keyframes lb-in { from { opacity: 0; } }
+.lightbox figure { margin: 0; display: grid; justify-items: center; gap: .6rem; width: 100%; height: 100%; place-content: center; }
+.lightbox img { max-width: calc(100vw - 2.5rem); max-height: calc(100dvh - 4.5rem); width: auto; height: auto; cursor: pointer; background: transparent; }
+.lightbox figcaption { margin: 0; max-width: 40rem; text-align: center; }
+.lb {
+  position: fixed; width: 2.75rem; height: 2.75rem; padding: .75rem; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--lb-ground, var(--ground)) 80%, transparent); color: var(--ink); cursor: pointer;
+}
+.lb:hover, .lb:focus-visible { color: var(--accent); }
+.lb svg { display: block; width: 100%; height: 100%; }
+.lb.close { top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); }
+.lb.back { left: max(.75rem, env(safe-area-inset-left, 0px)); top: calc(50% - 1.375rem); }
+.lb.next { right: max(.75rem, env(safe-area-inset-right, 0px)); top: calc(50% - 1.375rem); }
+
 /* Who links here. */
 .refs { max-width: 34rem; margin: 2.4rem 0 0; font-size: 1.1875rem; line-height: 1.55; }
 
@@ -108,4 +124,4 @@ figure:not(:hover) .full:not(:focus-visible) { opacity: .55; }
 .gallery img { height: clamp(5.5rem, 12vw, 9rem); width: auto; transition: filter .2s, outline-color .2s; outline: 2px solid transparent; outline-offset: 3px; }
 .gallery a:hover img, .gallery a:focus-visible img { outline-color: var(--accent); }
 
-@media (prefers-reduced-motion: reduce) { html.seen, .caret { animation: none; } .t .after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.seen, .caret, .lightbox[open] { animation: none; } .t .after, .lightbox { transition: none; } }

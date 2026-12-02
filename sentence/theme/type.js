@@ -75,28 +75,57 @@
   }
 }
 
-// A full-screen button on each photograph, once the page is parsed. The
-// photo asks for a larger file while it's full screen.
+// A click on a photo shows it filling the window, on a ground in its own
+// colours, worked out from it when the site is built. Arrows, the arrow keys
+// or a click on the photo move through the page's photos; Esc, the close
+// button or a click beside the photo closes it.
 addEventListener('DOMContentLoaded', () => {
-  const icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg>';
-  for (const figure of document.querySelectorAll('.photo figure, .reel figure')) {
-    const img = figure.querySelector('img');
-    if (!img || !img.requestFullscreen) continue;
-    const button = document.createElement('button');
-    button.className = 'full';
-    button.type = 'button';
-    button.setAttribute('aria-label', 'View full screen');
-    button.innerHTML = icon;
-    const sizes = img.sizes;
-    img.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement) img.sizes = sizes;
-    });
-    button.addEventListener('click', () => {
-      img.sizes = '100vw';
-      img.requestFullscreen().catch(() => { img.sizes = sizes; });
-    });
-    figure.append(button);
-  }
+  const photos = [...document.querySelectorAll('.after figure img')];
+  if (!photos.length || !window.HTMLDialogElement) return;
+  const svg = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
+  const box = document.createElement('dialog');
+  box.className = 'lightbox';
+  box.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure>
+    <button type="button" class="lb close" aria-label="Close">${svg('M3 3l10 10M13 3 3 13')}</button>
+    <button type="button" class="lb back" aria-label="Previous photo">${svg('M10 3 5 8l5 5')}</button>
+    <button type="button" class="lb next" aria-label="Next photo">${svg('M6 3l5 5-5 5')}</button>`;
+  document.body.append(box);
+  const big = box.querySelector('img');
+  const caption = box.querySelector('figcaption');
+  const [close, back, next] = box.querySelectorAll('button');
+  const root = getComputedStyle(document.documentElement);
+  let at = 0;
+  const show = (i) => {
+    at = (i + photos.length) % photos.length;
+    const img = photos[at];
+    const figure = img.closest('figure');
+    for (const name of ['srcset', 'src', 'alt', 'width', 'height']) {
+      const v = img.getAttribute(name);
+      if (v === null) big.removeAttribute(name); else big.setAttribute(name, v);
+    }
+    big.sizes = '100vw';
+    const text = figure.querySelector('figcaption');
+    caption.textContent = text ? text.textContent : '';
+    caption.hidden = !text;
+    box.style.setProperty('--lb-ground', figure.dataset.ground || root.getPropertyValue('--ground'));
+    box.style.setProperty('--lb-muted', figure.dataset.muted || root.getPropertyValue('--muted'));
+  };
+  const many = photos.length > 1;
+  back.hidden = next.hidden = !many;
+  photos.forEach((img, i) => {
+    img.classList.add('opens');
+    img.addEventListener('click', () => { show(i); box.showModal(); });
+  });
+  back.addEventListener('click', () => show(at - 1));
+  next.addEventListener('click', () => show(at + 1));
+  close.addEventListener('click', () => box.close());
+  big.addEventListener('click', () => (many ? show(at + 1) : box.close()));
+  // A click on the ground around the photo, not on it or a button, closes.
+  box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); });
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && many) { e.preventDefault(); show(at + 1); }
+    if (e.key === 'ArrowLeft' && many) { e.preventDefault(); show(at - 1); }
+  });
 
   // A reel: rows of photos that fill the width exactly, like a justified
   // paragraph. Photos are added to a row until it fits the room left on
@@ -112,8 +141,12 @@ addEventListener('DOMContentLoaded', () => {
     }
     const width = reel.clientWidth;
     const gap = parseFloat(getComputedStyle(reel).columnGap) || 0;
+    // Room below the sentence, less the space the page keeps at its foot,
+    // so a page of one row fits the window without a scroll bar.
     const top = reel.getBoundingClientRect().top + scrollY;
-    const room = Math.max(320, Math.min(innerHeight - Math.min(top, innerHeight / 2) - 24, innerHeight * 0.92));
+    const main = reel.closest('main');
+    const foot = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
+    const room = Math.max(320, innerHeight - Math.min(top, innerHeight / 2) - foot - 2);
     // The width and height attributes are the photo's own size, not as shown.
     const size = (i, name) => Number(i.getAttribute(name)) || 1;
     const aspect = imgs.map((i) => size(i, 'width') / size(i, 'height'));

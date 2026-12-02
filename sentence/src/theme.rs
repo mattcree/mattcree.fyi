@@ -174,7 +174,8 @@ pub fn reel(photos: &[Shown<'_>], label: &str) -> String {
             @for (i, p) in photos.iter().enumerate() {
                 @let pic = p.picture;
                 @let aspect = f64::from(pic.width) / f64::from(pic.height.max(1));
-                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" } {
+                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" }
+                    data-ground=(pic.tint.ground) data-muted=(pic.tint.muted) {
                     (picture(pic, p.alt, &format!("(max-width: 40rem) calc(100vw - 32px), calc(70vh * {aspect:.3})"), i == 0))
                     @if let Some(c) = p.caption { figcaption { (c) } }
                 }
