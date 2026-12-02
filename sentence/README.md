@@ -123,6 +123,11 @@ photograph rather than a post.
 
 An entry with a photo takes its colours from it rather than from its section:
 a pale ground in the photo's main hue, with text in a darker shade of it.
+An entry that's a short note (plain paragraphs and photos, nothing else) reads
+as part of its page's sentence: the paragraphs are typed in after the title,
+and the photos follow as below. Anything longer, with headings, lists or
+quotes, is shown as an ordinary post.
+
 An entry whose text is only photos shows them in rows that fill the width,
 each about a screen tall (stacked on a phone).
 A click on any photo shows it as large as fits the window, whole, on a deep

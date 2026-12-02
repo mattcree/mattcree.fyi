@@ -25,8 +25,10 @@ pub struct Rendered<'a> {
     pub entry: &'a Entry,
     pub html: String,
     pub cover: Option<&'a Picture>,
-    /// The body is only photos: shown as a photograph rather than a post.
+    /// The body is only photos (or a note): shown as photographs, not a post.
     pub is_photo: bool,
+    /// A note's paragraphs, each as HTML, to carry on the page's sentence.
+    pub note: Vec<String>,
     /// Indexes of entries that link here.
     pub backlinks: Vec<usize>,
 }
@@ -58,7 +60,14 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
         .iter()
         .zip(covers)
         .map(|(e, cover)| {
-            let is_photo = markdown::only_photos(&e.body);
+            // A short note (plain paragraphs and photos) reads as part of the
+            // page's sentence, with its photos beneath like a photo entry's.
+            let note = if markdown::only_photos(&e.body) { None } else { markdown::note(&e.body) };
+            let is_photo = note.is_some() || markdown::only_photos(&e.body);
+            let (photo_body, note): (String, Vec<String>) = match note {
+                Some(n) => (n.photos, n.paragraphs.iter().map(|p| markdown::render(p, None)).collect()),
+                None => (e.body.clone(), Vec::new()),
+            };
             let cover = cover.or_else(|| markdown::local_photos(&e.body, &e.dir).into_iter().next());
             let photos = markdown::Photos {
                 store: images,
@@ -67,7 +76,7 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
                 eager_first: true,
             };
             // Photos and nothing else: shown as a reel, one or many.
-            let refs = if is_photo { markdown::photo_refs(&e.body, &e.dir) } else { Vec::new() };
+            let refs = if is_photo { markdown::photo_refs(&photo_body, &e.dir) } else { Vec::new() };
             let html = if refs.is_empty() {
                 markdown::render(&e.body, Some(&photos))
             } else {
@@ -85,7 +94,14 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
                     .collect();
                 theme::reel(&shown, &words.photos)
             };
-            Rendered { entry: e, html, cover: cover.and_then(|c| images.get(&c)), is_photo, backlinks: Vec::new() }
+            Rendered {
+                entry: e,
+                html,
+                cover: cover.and_then(|c| images.get(&c)),
+                is_photo,
+                note,
+                backlinks: Vec::new(),
+            }
         })
         .collect();
 
@@ -93,7 +109,8 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
     let by_url: HashMap<&str, usize> = content.entries.iter().enumerate().map(|(i, e)| (e.url.as_str(), i)).collect();
     let mut found = Vec::new();
     for (from, r) in rendered.iter().enumerate() {
-        for href in links::references(&r.html) {
+        let all = r.note.iter().map(String::as_str).chain([r.html.as_str()]);
+        for href in all.flat_map(links::references) {
             let target = links::site_path(&href, &r.entry.url, "https://site.invalid")
                 .and_then(|p| by_url.get(links::as_page(&p).as_str()).copied());
             if let Some(to) = target.filter(|&to| to != from) {
@@ -261,11 +278,26 @@ impl Builder<'_> {
                 palette: r
                     .cover
                     .map_or_else(|| self.palette(section), |c| Palette::from(&c.tint).over(&self.palette(section))),
-                say: format!("<p>{} {crumb}{title}{when}.{filed}</p>", self.greeting),
+                say: self.say(&crumb, &title, &when, &filed, &r.note),
                 after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
                 noindex: false,
             },
         )
+    }
+
+    /// An entry's sentence: greeting, breadcrumb, "Title, years." and any
+    /// tags, then a note's first paragraph running on and the rest after it.
+    fn say(&self, crumb: &str, title: &str, when: &str, filed: &str, note: &[String]) -> String {
+        let mut say = format!("<p>{} {crumb}{title}{when}.{filed}", self.greeting);
+        let mut rest = note.iter();
+        if let Some(first) = rest.next() {
+            let _ = write!(say, " {}", inline(first));
+        }
+        say.push_str("</p>");
+        for p in rest {
+            say.push_str(p.trim());
+        }
+        say
     }
 
     fn not_found(&self) -> Page {

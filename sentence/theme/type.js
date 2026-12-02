@@ -248,7 +248,9 @@ addEventListener('DOMContentLoaded', () => {
     const top = reel.getBoundingClientRect().top + scrollY;
     const main = reel.closest('main');
     const foot = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
-    const room = Math.max(320, innerHeight - Math.min(top, innerHeight / 2) - foot - 2);
+    // After a long sentence the photos still get most of a screen; then the
+    // page scrolls, as it would anyway.
+    const room = Math.max(320, innerHeight - Math.min(top, innerHeight * 0.3) - foot - 2);
     // The width and height attributes are the photo's own size, not as shown.
     const size = (i, name) => Number(i.getAttribute(name)) || 1;
     const aspect = imgs.map((i) => size(i, 'width') / size(i, 'height'));

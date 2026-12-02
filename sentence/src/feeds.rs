@@ -50,7 +50,7 @@ pub fn atom(site: &Site, entries: &[Rendered<'_>]) -> String {
 </entry>
 "#,
             xml(&smart(&r.entry.title)),
-            xml(&r.html),
+            xml(&format!("{}{}", r.note.concat(), r.html)),
         );
     }
     out.push_str("</feed>\n");

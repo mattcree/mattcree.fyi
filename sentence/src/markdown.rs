@@ -85,6 +85,72 @@ pub fn only_photos(body: &str) -> bool {
     photos > 0
 }
 
+/// A short note: plain paragraphs and photos, nothing else. Its paragraphs
+/// carry on the page's sentence; its photos are shown as a reel.
+pub struct Note {
+    /// Each paragraph's Markdown.
+    pub paragraphs: Vec<String>,
+    /// The photos' Markdown, in order.
+    pub photos: String,
+}
+
+/// The body as a [`Note`], if it's only plain paragraphs and photos, with at
+/// least one of each. Anything else (a heading, a list, a quote) is a post.
+#[must_use]
+pub fn note(body: &str) -> Option<Note> {
+    let mut paragraphs = Vec::new();
+    let mut photos = Vec::new();
+    for block in blocks(body) {
+        if only_photos(block) {
+            photos.push(block);
+        } else if is_plain_paragraph(block) {
+            paragraphs.push(block.to_owned());
+        } else {
+            return None;
+        }
+    }
+    (!paragraphs.is_empty() && !photos.is_empty()).then(|| Note { paragraphs, photos: photos.join("\n\n") })
+}
+
+/// The body's blocks, split at blank lines.
+fn blocks(body: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start: Option<usize> = None;
+    let mut offset = 0;
+    for line in body.split_inclusive('\n') {
+        if line.trim().is_empty() {
+            if let Some(s) = start.take() {
+                out.push(body[s..offset].trim());
+            }
+        } else if start.is_none() {
+            start = Some(offset);
+        }
+        offset += line.len();
+    }
+    if let Some(s) = start {
+        out.push(body[s..].trim());
+    }
+    out
+}
+
+/// One paragraph of text, links and emphasis: no images, no other blocks.
+fn is_plain_paragraph(block: &str) -> bool {
+    let mut paragraphs = 0;
+    for e in Parser::new_ext(block, options()) {
+        match e {
+            Event::Start(Tag::Paragraph) => paragraphs += 1,
+            Event::Start(Tag::Emphasis | Tag::Strong | Tag::Strikethrough | Tag::Link { .. })
+            | Event::End(_)
+            | Event::Text(_)
+            | Event::Code(_)
+            | Event::SoftBreak
+            | Event::HardBreak => {}
+            _ => return false,
+        }
+    }
+    paragraphs == 1
+}
+
 /// How photos in a document are rendered.
 pub struct Photos<'a> {
     pub store: &'a ImageStore,
@@ -207,6 +273,16 @@ fn percent_decode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn notes() {
+        let n = note("The best chair.\n\nThin padding.\n\n![Front](a.jpg)\n\n![Back](b.jpg)\n").unwrap();
+        assert_eq!(n.paragraphs, ["The best chair.", "Thin padding."]);
+        assert_eq!(n.photos, "![Front](a.jpg)\n\n![Back](b.jpg)");
+        assert!(note("## Heading\n\n![Front](a.jpg)").is_none());
+        assert!(note("Just words.").is_none());
+        assert!(note("![Front](a.jpg)").is_none());
+    }
 
     #[test]
     fn photo_only_bodies() {
