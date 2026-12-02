@@ -7,3 +7,5 @@ These were interesting: very thin and light, but extremely slow as well. A real 
 ![The X300 open on a desk beside a tray of laptop RAM, a mouse and a mug](on-the-desk.jpg)
 
 ![The ThinkPad X300’s keyboard and touchpad in the sun, with Centrino and Windows Vista stickers on the palm rest](the-keyboard.jpg)
+
+![The X300 open on the desk in the sun, a screwdriver beside the mouse](in-the-sun.jpg)
