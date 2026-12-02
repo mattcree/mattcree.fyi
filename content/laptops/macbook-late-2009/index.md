@@ -9,3 +9,5 @@ These were great computers. The only issue I remember is the rubber on the base:
 ![The white unibody MacBook open on a desk, the Steam store on its screen and the MagSafe cable plugged in](on-the-desk.jpg)
 
 ![The MacBook open on a bedside table, About This Mac showing a 2.26GHz Core 2 Duo and 4GB of memory](about-this-mac.jpg)
+
+![The white MacBook on a glossy black table beside a mug, headphones and an Xbox 360 controller](on-the-table.jpg)
