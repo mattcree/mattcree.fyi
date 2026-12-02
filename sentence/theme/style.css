@@ -91,11 +91,14 @@ figcaption { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-t
 }
 
 /* A photo opened: as tall as the window, on a deep shade of its own colour. */
-img.opens { cursor: zoom-in; }
+img.opens { cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.lightbox img { -webkit-user-drag: none; }
 html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
   position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
   background: var(--lb-ground, #1c1a17); color: var(--lb-text, #eee);
+  /* Quick clicks move and zoom; they shouldn't select or drag anything. */
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   transition: background-color .5s ease;
 }
 .lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease; }

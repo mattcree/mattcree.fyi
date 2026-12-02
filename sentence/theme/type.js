@@ -177,6 +177,9 @@ addEventListener('DOMContentLoaded', () => {
   next.addEventListener('click', () => move(1));
   close.addEventListener('click', () => box.close());
   big.addEventListener('click', (e) => (zoomed ? unzoom() : zoom(e)));
+  // Nor should the browser start dragging the photo away.
+  big.addEventListener('dragstart', (e) => e.preventDefault());
+  box.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
   box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
   box.addEventListener('close', () => {
     unzoom();
