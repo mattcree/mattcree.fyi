@@ -53,7 +53,6 @@ words:                             # optional; the generator's own words
     since: I’ve had {a} {title} since {from}.
     until: I had {a} {title} until {to}.
   filed: Filed under
-  mentioned: Mentioned in
   empty: Nothing here yet.
   photos: Photos                   # names a row of photos for screen readers
   not_found: There’s nothing at this address.
@@ -139,9 +138,6 @@ page's photos; the left and right thirds of the window move between them, and a
 click in the middle zooms into that spot, with the pointer looking
 around. Each photo has an address from its file name, such as
 `/guitars/telecaster/#front`, which opens it directly.
-
-Ordinary links between entries become backlinks. An entry linked from another
-says "Mentioned in …" at the end.
 
 Any other file in an entry folder, such as a PDF, is published beside the
 entry's page.

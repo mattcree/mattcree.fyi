@@ -141,7 +141,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox.zoomed .lb.back, .lightbox.zoomed .lb.next { pointer-events: none; opacity: 0; }
 
 /* Who links here. */
-.refs { max-width: 34rem; margin: 2.4rem 0 0; font-size: 1.1875rem; line-height: 1.55; }
 
 /* A gallery: small photos at their own shapes, flowing and wrapping like the
    words of a sentence. */

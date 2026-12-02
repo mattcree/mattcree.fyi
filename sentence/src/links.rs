@@ -68,11 +68,6 @@ fn normalise(path: &str) -> String {
     out
 }
 
-/// A page address in its canonical form, with a trailing slash.
-pub fn as_page(path: &str) -> String {
-    if path.ends_with('/') { path.to_owned() } else { format!("{path}/") }
-}
-
 /// Whether a site path resolves to a published file. Folders are served from
 /// their `index.html`, and `/name` from `/name.html` or `/name/index.html`.
 pub fn resolves(path: &str, published: &HashSet<String>) -> bool {

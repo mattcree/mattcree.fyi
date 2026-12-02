@@ -7,7 +7,7 @@
 //! - entry: "I’ve had a Title since 2019. Filed under a and b." An entry with a photo
 //!   takes its colours from the photo (see `images::Tint`), not its section.
 
-use std::{collections::HashMap, fmt::Write};
+use std::fmt::Write;
 
 use anyhow::Result;
 
@@ -15,7 +15,7 @@ use crate::{
     config::{Palette, Site, Words},
     content::{Content, Entry, Section, View},
     images::{ImageStore, Picture},
-    links, markdown,
+    markdown,
     text::{self, list, month_year, smart},
     theme::{self, Theme, sizes},
 };
@@ -29,8 +29,6 @@ pub struct Rendered<'a> {
     pub is_photo: bool,
     /// A note's paragraphs, each as HTML, to carry on the page's sentence.
     pub note: Vec<String>,
-    /// Indexes of entries that link here.
-    pub backlinks: Vec<usize>,
 }
 
 /// Resizes every photo the entries use.
@@ -55,7 +53,7 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
         );
     }
 
-    let mut rendered: Vec<Rendered<'a>> = content
+    let rendered: Vec<Rendered<'a>> = content
         .entries
         .iter()
         .zip(covers)
@@ -100,29 +98,10 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
                 cover: cover.and_then(|c| images.get(&c)),
                 is_photo,
                 note,
-                backlinks: Vec::new(),
             }
         })
         .collect();
 
-    // Backlinks, from ordinary links between entries.
-    let by_url: HashMap<&str, usize> = content.entries.iter().enumerate().map(|(i, e)| (e.url.as_str(), i)).collect();
-    let mut found = Vec::new();
-    for (from, r) in rendered.iter().enumerate() {
-        let all = r.note.iter().map(String::as_str).chain([r.html.as_str()]);
-        for href in all.flat_map(links::references) {
-            let target = links::site_path(&href, &r.entry.url, "https://site.invalid")
-                .and_then(|p| by_url.get(links::as_page(&p).as_str()).copied());
-            if let Some(to) = target.filter(|&to| to != from) {
-                found.push((to, from));
-            }
-        }
-    }
-    for (to, from) in found {
-        if !rendered[to].backlinks.contains(&from) {
-            rendered[to].backlinks.push(from);
-        }
-    }
     Ok(rendered)
 }
 
@@ -261,17 +240,6 @@ impl Builder<'_> {
             }
             _ => format!("{}.", theme::esc(&smart(&e.title))),
         };
-        let refs = if r.backlinks.is_empty() {
-            String::new()
-        } else {
-            let from: Vec<String> = r
-                .backlinks
-                .iter()
-                .map(|&i| &self.entries[i].entry)
-                .map(|b| theme::link(&b.url, &smart(&b.title)))
-                .collect();
-            format!(r#"<p class="refs">{} {}.</p>"#, theme::esc(&w.mentioned), list(&from, w))
-        };
         let kind = if r.is_photo { "photo" } else { "post" };
         self.make(
             None,
@@ -285,7 +253,7 @@ impl Builder<'_> {
                     .cover
                     .map_or_else(|| self.palette(section), |c| Palette::from(&c.tint).over(&self.palette(section))),
                 say: self.say(&crumb, &headline, &filed, &r.note),
-                after: format!(r#"<div class="{kind}">{}</div>{refs}"#, r.html),
+                after: format!(r#"<div class="{kind}">{}</div>"#, r.html),
                 noindex: false,
             },
         )

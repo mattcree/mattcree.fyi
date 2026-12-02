@@ -140,7 +140,6 @@ fn is_colour(s: &str) -> bool {
 pub struct Words {
     pub and: String,
     pub filed: String,
-    pub mentioned: String,
     pub empty: String,
     /// Names the row of an entry's photos for screen readers.
     pub photos: String,
@@ -208,7 +207,6 @@ impl Default for Words {
         Words {
             and: "and".into(),
             filed: "Filed under".into(),
-            mentioned: "Mentioned in".into(),
             empty: "Nothing here yet.".into(),
             photos: "Photos".into(),
             not_found: "There’s nothing at this address.".into(),
