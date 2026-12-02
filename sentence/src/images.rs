@@ -258,7 +258,7 @@ fn scaled(h: u32, w: u32, to_w: u32) -> u32 {
     u32::try_from(h).unwrap_or(u32::MAX).max(1)
 }
 
-fn slug(s: &str) -> String {
+pub(crate) fn slug(s: &str) -> String {
     let mut out = String::new();
     for c in s.chars().flat_map(char::to_lowercase) {
         if c.is_ascii_alphanumeric() {

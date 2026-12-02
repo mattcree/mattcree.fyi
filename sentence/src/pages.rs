@@ -71,10 +71,12 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
             let html = if refs.is_empty() {
                 markdown::render(&e.body, Some(&photos))
             } else {
+                let mut ids = std::collections::HashSet::new();
                 let shown: Vec<theme::Shown<'_>> = refs
                     .iter()
                     .filter_map(|r| {
                         images.get(&r.file).map(|picture| theme::Shown {
+                            id: unique_id(&r.file, &mut ids),
                             picture,
                             alt: &r.alt,
                             caption: r.caption.as_deref(),
@@ -285,6 +287,18 @@ impl Builder<'_> {
             },
         )
     }
+}
+
+/// A photo's id on its page, from its file name, unique among the page's photos.
+fn unique_id(file: &std::path::Path, taken: &mut std::collections::HashSet<String>) -> String {
+    let base = crate::images::slug(&file.file_stem().unwrap_or_default().to_string_lossy());
+    let mut id = base.clone();
+    let mut n = 2;
+    while !taken.insert(id.clone()) {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    id
 }
 
 /// A one-paragraph sentence without its `<p>`, so it can run on from another.

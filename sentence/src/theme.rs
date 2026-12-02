@@ -158,6 +158,8 @@ pub fn plain_img(src: &str, alt: &str) -> String {
 
 /// A photo with its words, for the viewer.
 pub struct Shown<'a> {
+    /// Its name on the page, from its file name: `#against-the-door` links to it.
+    pub id: String,
     pub picture: &'a Picture,
     pub alt: &'a str,
     pub caption: Option<&'a str>,
@@ -167,14 +169,15 @@ pub struct Shown<'a> {
 /// each row about as tall as the screen has room for (type.js works the rows
 /// out; without it they simply wrap). On a phone they stack. A small old photo
 /// is shown at most a quarter larger than it is, so it sits shorter rather
-/// than blurred.
+/// than blurred. Each photo has an id from its file name, so a link can open
+/// it directly.
 pub fn reel(photos: &[Shown<'_>], label: &str) -> String {
     html! {
         div class="reel" role="group" aria-label=(label) {
             @for (i, p) in photos.iter().enumerate() {
                 @let pic = p.picture;
                 @let aspect = f64::from(pic.width) / f64::from(pic.height.max(1));
-                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" }
+                figure id=(p.id) style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" }
                     data-ground=(pic.tint.ground) data-deep=(pic.tint.deep) {
                     (picture(pic, p.alt, &format!("(max-width: 40rem) calc(100vw - 32px), calc(70vh * {aspect:.3})"), i == 0))
                     @if let Some(c) = p.caption { figcaption { (c) } }

@@ -79,22 +79,20 @@
 // colour, worked out from it when the site is built. Arrows or the arrow keys
 // move through the page's photos. A click on the photo zooms into that spot,
 // and moving the pointer looks around it; another click zooms out. Esc, the
-// close button or a click beside the photo closes it.
+// close button or a click beside the photo closes it. The address follows
+// the photo open (#against-the-door), so a link can open it directly.
 addEventListener('DOMContentLoaded', () => {
   const photos = [...document.querySelectorAll('.after figure img')];
   if (!photos.length || !window.HTMLDialogElement) return;
   const svg = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
   const box = document.createElement('dialog');
   box.className = 'lightbox';
-  box.innerHTML = `<figure><span class="frame"><img alt=""></span><figcaption></figcaption></figure>
+  box.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure>
     <button type="button" class="lb close" aria-label="Close">${svg('M3 3l10 10M13 3 3 13')}</button>
     <button type="button" class="lb back" aria-label="Previous photo">${svg('M10 3 5 8l5 5')}</button>
     <button type="button" class="lb next" aria-label="Next photo">${svg('M6 3l5 5-5 5')}</button>`;
   document.body.append(box);
   const big = box.querySelector('img');
-  // The glow around the photo is the photo itself, blurred (see style.css).
-  const frame = box.querySelector('.frame');
-  big.addEventListener('load', () => frame.style.setProperty('--src', `url("${big.currentSrc}")`));
   // Opening focuses the photo, not the close button, so nothing lights up.
   big.tabIndex = -1;
   big.autofocus = true;
@@ -111,6 +109,7 @@ addEventListener('DOMContentLoaded', () => {
     big.classList.remove('zoomed');
     big.style.transform = '';
   };
+
   const aim = (e) => {
     if (!area) return;
     const x = Math.min(1, Math.max(0, (e.clientX - area.left) / area.width));
@@ -136,10 +135,12 @@ addEventListener('DOMContentLoaded', () => {
       if (v === null) big.removeAttribute(name); else big.setAttribute(name, v);
     }
     big.sizes = '100vw';
+    big.style.setProperty('--a', (Number(img.getAttribute('width')) || 1) / (Number(img.getAttribute('height')) || 1));
     const text = figure.querySelector('figcaption');
     caption.textContent = text ? text.textContent : '';
     caption.hidden = !text;
     box.classList.toggle('captioned', !!text);
+    if (figure.id) history.replaceState(null, '', '#' + figure.id);
     box.style.setProperty('--lb-ground', figure.dataset.deep || '#1c1a17');
     box.style.setProperty('--lb-text', figure.dataset.ground || root.getPropertyValue('--ground'));
   };
@@ -154,10 +155,25 @@ addEventListener('DOMContentLoaded', () => {
   close.addEventListener('click', () => box.close());
   big.addEventListener('click', (e) => (zoomed ? unzoom() : zoom(e)));
   box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
-  box.addEventListener('close', unzoom);
+  box.addEventListener('close', () => {
+    unzoom();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  });
+  // A link to a photo opens it.
+  const fromAddress = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const i = id ? photos.findIndex((img) => img.closest('figure').id === id) : -1;
+    if (i < 0) return;
+    show(i);
+    if (!box.open) box.showModal();
+  };
+  fromAddress();
+  addEventListener('hashchange', fromAddress);
   // A click on the ground around the photo, not on it or a button, closes.
   box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); });
-  box.addEventListener('keydown', (e) => {
+  // Listened for on the page, so the keys work however the photo was opened.
+  addEventListener('keydown', (e) => {
+    if (!box.open) return;
     if (e.key === 'ArrowRight' && many) { e.preventDefault(); show(at + 1); }
     if (e.key === 'ArrowLeft' && many) { e.preventDefault(); show(at - 1); }
   });
