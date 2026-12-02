@@ -43,14 +43,16 @@ pub struct Picture {
 }
 
 /// Colours for a page that shows a photo, as `#rrggbb`: a pale ground in the
-/// photo's main hue, a darker shade of it for text, and one between for the
-/// space behind photos while they load. Pale and dark enough to read on,
-/// whatever the photo.
+/// photo's main hue, a darker shade of it for text, one between for the space
+/// behind photos while they load, and a deep one to show the photo large on.
+/// Pale and dark enough to read on, whatever the photo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tint {
     pub ground: String,
     pub muted: String,
     pub plate: String,
+    /// A deep shade of the hue, for the photo shown large on its own.
+    pub deep: String,
 }
 
 impl Picture {
@@ -177,7 +179,12 @@ fn tint(img: &image::RgbImage) -> Tint {
     let strength = (colourful / 0.06).clamp(0.0, 1.0);
     let ground_s = 0.08 + (s * 0.9).min(0.55) * strength;
     let muted_s = 0.12 + (s * 0.6).min(0.40) * strength;
-    Tint { ground: hex(hue, ground_s, 0.83), muted: hex(hue, muted_s, 0.36), plate: hex(hue, ground_s, 0.74) }
+    Tint {
+        ground: hex(hue, ground_s, 0.83),
+        muted: hex(hue, muted_s, 0.36),
+        plate: hex(hue, ground_s, 0.74),
+        deep: hex(hue, muted_s * 0.8, 0.13),
+    }
 }
 
 #[allow(clippy::many_single_char_names)] // the usual names in colour maths

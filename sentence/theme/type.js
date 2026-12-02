@@ -75,8 +75,8 @@
   }
 }
 
-// A click on a photo shows it filling the window, on a ground in its own
-// colours, worked out from it when the site is built. Arrows, the arrow keys
+// A click on a photo shows it filling the window, on a deep shade of its own
+// colour, worked out from it when the site is built. Arrows, the arrow keys
 // or a click on the photo move through the page's photos; Esc, the close
 // button or a click beside the photo closes it.
 addEventListener('DOMContentLoaded', () => {
@@ -91,6 +91,9 @@ addEventListener('DOMContentLoaded', () => {
     <button type="button" class="lb next" aria-label="Next photo">${svg('M6 3l5 5-5 5')}</button>`;
   document.body.append(box);
   const big = box.querySelector('img');
+  // Opening focuses the photo, not the close button, so nothing lights up.
+  big.tabIndex = -1;
+  big.autofocus = true;
   const caption = box.querySelector('figcaption');
   const [close, back, next] = box.querySelectorAll('button');
   const root = getComputedStyle(document.documentElement);
@@ -107,8 +110,9 @@ addEventListener('DOMContentLoaded', () => {
     const text = figure.querySelector('figcaption');
     caption.textContent = text ? text.textContent : '';
     caption.hidden = !text;
-    box.style.setProperty('--lb-ground', figure.dataset.ground || root.getPropertyValue('--ground'));
-    box.style.setProperty('--lb-muted', figure.dataset.muted || root.getPropertyValue('--muted'));
+    box.classList.toggle('captioned', !!text);
+    box.style.setProperty('--lb-ground', figure.dataset.deep || '#1c1a17');
+    box.style.setProperty('--lb-text', figure.dataset.ground || root.getPropertyValue('--ground'));
   };
   const many = photos.length > 1;
   back.hidden = next.hidden = !many;

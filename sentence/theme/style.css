@@ -90,29 +90,35 @@ figcaption { font-size: .875rem; line-height: 1.4; color: var(--muted); margin-t
   .reel img { width: 100%; height: auto; max-width: min(100%, calc(var(--w) * 1.25)); }
 }
 
-/* A photo opened: filling the window, on a ground in its own colours. */
+/* A photo opened: as tall as the window, on a deep shade of its own colour. */
 img.opens { cursor: zoom-in; }
 html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
   position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-  background: var(--lb-ground, var(--ground)); color: var(--lb-muted, var(--muted));
+  background: var(--lb-ground, #1c1a17); color: var(--lb-text, #eee);
   transition: background-color .5s ease;
 }
 .lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease; }
 .lightbox::backdrop { background: transparent; }
 @keyframes lb-in { from { opacity: 0; } }
-.lightbox figure { margin: 0; display: grid; justify-items: center; gap: .6rem; width: 100%; height: 100%; place-content: center; }
-.lightbox img { max-width: calc(100vw - 2.5rem); max-height: calc(100dvh - 4.5rem); width: auto; height: auto; cursor: pointer; background: transparent; }
+.lightbox figure { margin: 0; display: grid; justify-items: center; align-content: center; gap: .6rem; width: 100%; height: 100%; }
+.lightbox img {
+  height: calc(100dvh - 1.5rem); width: auto; max-width: calc(100vw - 7rem);
+  object-fit: contain; cursor: pointer; background: transparent;
+}
+.lightbox.captioned img { height: calc(100dvh - 4.5rem); }
+.lightbox img:focus { outline: none; }
 .lightbox figcaption { margin: 0; max-width: 40rem; text-align: center; }
 .lb {
   position: fixed; width: 2.75rem; height: 2.75rem; padding: .75rem; border: 0; border-radius: 50%;
-  background: color-mix(in srgb, var(--lb-ground, var(--ground)) 80%, transparent); color: var(--ink); cursor: pointer;
+  background: transparent; color: var(--lb-text, #eee); opacity: .7; cursor: pointer;
 }
-.lb:hover, .lb:focus-visible { color: var(--accent); }
+.lb:hover, .lb:focus-visible { color: var(--accent); opacity: 1; }
 .lb svg { display: block; width: 100%; height: 100%; }
 .lb.close { top: max(.75rem, env(safe-area-inset-top, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); }
 .lb.back { left: max(.75rem, env(safe-area-inset-left, 0px)); top: calc(50% - 1.375rem); }
 .lb.next { right: max(.75rem, env(safe-area-inset-right, 0px)); top: calc(50% - 1.375rem); }
+@media (max-width: 40rem) { .lightbox img { max-width: 100vw; } .lb { background: color-mix(in srgb, var(--lb-ground, #1c1a17) 60%, transparent); } }
 
 /* Who links here. */
 .refs { max-width: 34rem; margin: 2.4rem 0 0; font-size: 1.1875rem; line-height: 1.55; }
