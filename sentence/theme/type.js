@@ -122,8 +122,10 @@ addEventListener('DOMContentLoaded', () => {
       for (let i = from; i < to; i++) {
         const h = Math.min(height, most[i]);
         const img = imgs[i];
-        img.style.height = h + 'px';
+        // Width only: the height follows from the photo's own shape, so it can
+        // never be stretched, even while the window is being resized.
         img.style.width = aspect[i] * h + 'px';
+        img.style.height = 'auto';
         img.sizes = Math.ceil(aspect[i] * h) + 'px';
       }
     };
