@@ -18,8 +18,6 @@ pub mod sizes {
     pub const PHOTO: &str = "(min-width: 68rem) 64rem, calc(100vw - 32px)";
     /// Gallery thumbnails are a fixed height, so their width follows their shape.
     pub const TILE: &str = "(min-width: 40rem) 15rem, 40vw";
-    /// The small photos under a photo with others.
-    pub const THUMB: &str = "8rem";
 }
 
 const DEFAULT_CSS: &str = include_str!("../theme/style.css");
@@ -165,20 +163,22 @@ pub struct Shown<'a> {
     pub caption: Option<&'a str>,
 }
 
-/// Several photos: the first at the fitted size, all of them small beneath.
-/// Without JavaScript a small one links to its larger file; type.js makes it
-/// take the main place instead, and moves the page into its colours.
-pub fn viewer(photos: &[Shown<'_>]) -> String {
-    let Some(first) = photos.first() else { return String::new() };
+/// An entry's photos, in rows that fill the width like a justified paragraph,
+/// each row about as tall as the screen has room for (type.js works the rows
+/// out; without it they simply wrap). On a phone they stack. A small old photo
+/// is shown at most a quarter larger than it is, so it sits shorter rather
+/// than blurred. Each carries its tint, and the page takes the colours of the
+/// photo most in view.
+pub fn reel(photos: &[Shown<'_>], label: &str) -> String {
     html! {
-        div class="viewer" {
-            (PreEscaped(figure(first.picture, first.alt, sizes::PHOTO, first.caption, true)))
-            div class="strip" {
-                @for (i, p) in photos.iter().enumerate() {
-                    a href=(p.picture.standard().url) data-caption=[p.caption] aria-current=[(i == 0).then_some("true")]
-                        data-ground=(p.picture.tint.ground) data-muted=(p.picture.tint.muted) data-plate=(p.picture.tint.plate) {
-                        (picture(p.picture, p.alt, sizes::THUMB, false))
-                    }
+        div class="reel" role="group" aria-label=(label) {
+            @for (i, p) in photos.iter().enumerate() {
+                @let pic = p.picture;
+                @let aspect = f64::from(pic.width) / f64::from(pic.height.max(1));
+                figure style={ "--w:" (pic.width) "px;--h:" (pic.height) "px" }
+                    data-ground=(pic.tint.ground) data-muted=(pic.tint.muted) data-plate=(pic.tint.plate) {
+                    (picture(pic, p.alt, &format!("(max-width: 40rem) calc(100vw - 32px), calc(70vh * {aspect:.3})"), i == 0))
+                    @if let Some(c) = p.caption { figcaption { (c) } }
                 }
             }
         }

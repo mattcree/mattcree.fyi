@@ -79,7 +79,7 @@
 // photo asks for a larger file while it's full screen.
 addEventListener('DOMContentLoaded', () => {
   const icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg>';
-  for (const figure of document.querySelectorAll('.photo figure')) {
+  for (const figure of document.querySelectorAll('.photo figure, .reel figure')) {
     const img = figure.querySelector('img');
     if (!img || !img.requestFullscreen) continue;
     const button = document.createElement('button');
@@ -98,39 +98,79 @@ addEventListener('DOMContentLoaded', () => {
     figure.append(button);
   }
 
-  // Several photos: a small one, chosen, takes the main place, and the page
-  // moves into its colours (worked out from the photo when the site is built).
-  // The next page fades from wherever this one ended up.
-  const root = document.documentElement;
-  const colour = (link) => {
-    for (const name of ['ground', 'muted', 'plate']) {
-      if (link.dataset[name]) root.style.setProperty('--' + name, link.dataset[name]);
+  // A reel: rows of photos that fill the width exactly, like a justified
+  // paragraph. Photos are added to a row until it fits the room left on
+  // screen below the sentence, so the first row fills the window and each
+  // after it is about a screenful. A row that can't fill the width at that
+  // height (the last, or one of small old photos) stays that height instead.
+  const narrow = matchMedia('(max-width: 40rem)');
+  const lay = (reel) => {
+    const imgs = [...reel.querySelectorAll('figure img')];
+    if (narrow.matches) {
+      for (const img of imgs) img.removeAttribute('style');
+      return;
     }
-    try {
-      sessionStorage.setItem('colours', JSON.stringify({ ground: link.dataset.ground, muted: link.dataset.muted }));
-    } catch {}
+    const width = reel.clientWidth;
+    const gap = parseFloat(getComputedStyle(reel).columnGap) || 0;
+    const top = reel.getBoundingClientRect().top + scrollY;
+    const room = Math.max(320, Math.min(innerHeight - Math.min(top, innerHeight / 2) - 24, innerHeight * 0.92));
+    // The width and height attributes are the photo's own size, not as shown.
+    const size = (i, name) => Number(i.getAttribute(name)) || 1;
+    const aspect = imgs.map((i) => size(i, 'width') / size(i, 'height'));
+    const most = imgs.map((i) => size(i, 'height') * 1.25);
+    const set = (from, to, height) => {
+      for (let i = from; i < to; i++) {
+        const h = Math.min(height, most[i]);
+        const img = imgs[i];
+        img.style.height = h + 'px';
+        img.style.width = aspect[i] * h + 'px';
+        img.sizes = Math.ceil(aspect[i] * h) + 'px';
+      }
+    };
+    let start = 0;
+    let sum = 0;
+    for (let i = 0; i < imgs.length; i++) {
+      sum += aspect[i];
+      const height = (width - gap * (i - start)) / sum;
+      if (height <= room) {
+        set(start, i + 1, height);
+        start = i + 1;
+        sum = 0;
+      }
+    }
+    if (start < imgs.length) set(start, imgs.length, room);
   };
-  for (const viewer of document.querySelectorAll('.viewer')) {
-    const figure = viewer.querySelector('figure');
-    const main = figure.querySelector('img');
-    for (const link of viewer.querySelectorAll('.strip a')) {
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        const small = link.querySelector('img');
-        for (const name of ['srcset', 'src', 'alt', 'width', 'height']) main.setAttribute(name, small.getAttribute(name));
-        let caption = figure.querySelector('figcaption');
-        const text = link.dataset.caption;
-        if (text) {
-          if (!caption) { caption = document.createElement('figcaption'); figure.querySelector('img').after(caption); }
-          caption.textContent = text;
-        } else if (caption) {
-          caption.remove();
-        }
-        for (const other of viewer.querySelectorAll('.strip a')) other.removeAttribute('aria-current');
-        link.setAttribute('aria-current', 'true');
-        colour(link);
-      });
-    }
+  const reels = [...document.querySelectorAll('.reel')];
+  const layAll = () => reels.forEach(lay);
+  layAll();
+  let pending = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(layAll); });
+  if (document.fonts) document.fonts.ready.then(layAll);
+
+  // The page sits in the colours of the photo most in view (worked out from
+  // each photo when the site is built), fading as you scroll. The next page
+  // fades from wherever this one ended up.
+  const root = document.documentElement;
+  for (const reel of reels) {
+    const figures = [...reel.querySelectorAll('figure')];
+    if (figures.length < 2 || !('IntersectionObserver' in window)) continue;
+    const seen = new Map();
+    let current = figures[0];
+    const show = () => {
+      const best = Math.max(...figures.map((f) => seen.get(f) || 0));
+      const figure = figures.find((f) => (seen.get(f) || 0) >= best - 0.01);
+      if (!figure || figure === current) return;
+      current = figure;
+      for (const name of ['ground', 'muted', 'plate']) root.style.setProperty('--' + name, figure.dataset[name]);
+      try {
+        sessionStorage.setItem('colours', JSON.stringify({ ground: figure.dataset.ground, muted: figure.dataset.muted }));
+      } catch {}
+    };
+    const watch = new IntersectionObserver((changes) => {
+      for (const c of changes) seen.set(c.target, c.intersectionRatio);
+      show();
+    }, { threshold: [0, 0.25, 0.5, 0.75, 0.95, 1] });
+    for (const f of figures) watch.observe(f);
   }
 });
 

@@ -70,7 +70,7 @@ fn build(args: &Args) -> Result<()> {
     let content = Content::load(&root.join("content"), args.drafts)?;
     let mut store = ImageStore::new(root.join(".cache").join("img"));
     pages::process_photos(&content, &mut store)?;
-    let entries = pages::render_entries(&content, &store)?;
+    let entries = pages::render_entries(&content, &store, &site.words)?;
     let pages = pages::build(&site, &theme, &content, &entries);
     let built =
         Built { site: &site, theme: &theme, content: &content, store: &store, entries: &entries, pages: &pages };

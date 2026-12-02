@@ -144,6 +144,8 @@ pub struct Words {
     pub filed: String,
     pub mentioned: String,
     pub empty: String,
+    /// Names the row of an entry's photos for screen readers.
+    pub photos: String,
     pub not_found: String,
     pub months: Vec<String>,
 }
@@ -157,6 +159,7 @@ impl Default for Words {
             filed: "Filed under".into(),
             mentioned: "Mentioned in".into(),
             empty: "Nothing here yet.".into(),
+            photos: "Photos".into(),
             not_found: "There’s nothing at this address.".into(),
             months: [
                 "January",

@@ -52,6 +52,7 @@ words:                             # optional; the generator's own words
   filed: Filed under
   mentioned: Mentioned in
   empty: Nothing here yet.
+  photos: Photos                   # names a row of photos for screen readers
   not_found: There’s nothing at this address.
   months: [January, February, …]
 ```
@@ -122,7 +123,9 @@ photograph rather than a post.
 
 An entry with a photo takes its colours from it rather than from its section:
 a pale ground in the photo's main hue, with text in a darker shade of it.
-With several photos, choosing one fades the page into that photo's colours.
+An entry whose text is only photos shows them in rows that fill the width,
+each about a screen tall (stacked on a phone). The page sits in the colours
+of the photo most in view, fading as you scroll.
 
 Ordinary links between entries become backlinks. An entry linked from another
 says "Mentioned in …" at the end.

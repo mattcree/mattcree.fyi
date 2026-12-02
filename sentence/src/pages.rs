@@ -12,7 +12,7 @@ use std::{collections::HashMap, fmt::Write};
 use anyhow::Result;
 
 use crate::{
-    config::{Palette, Site},
+    config::{Palette, Site, Words},
     content::{Content, Entry, Section, View},
     images::{ImageStore, Picture},
     links, markdown,
@@ -41,7 +41,7 @@ pub fn process_photos(content: &Content, images: &mut ImageStore) -> Result<()> 
 }
 
 /// Renders each entry, once its photos are processed.
-pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore) -> Result<Vec<Rendered<'a>>> {
+pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &Words) -> Result<Vec<Rendered<'a>>> {
     let covers: Vec<_> = content.entries.iter().map(|e| e.image.as_ref().map(|i| e.dir.join(i))).collect();
     if let Some((e, c)) =
         content.entries.iter().zip(&covers).find(|(_, c)| c.as_ref().is_some_and(|c| images.get(c).is_none()))
@@ -66,9 +66,11 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore) -> Resul
                 sizes: if is_photo { sizes::PHOTO } else { sizes::POST },
                 eager_first: true,
             };
-            // Several photos and nothing else: one shown at a time, the rest small beneath.
+            // Photos and nothing else: shown as a reel, one or many.
             let refs = if is_photo { markdown::photo_refs(&e.body, &e.dir) } else { Vec::new() };
-            let html = if refs.len() > 1 {
+            let html = if refs.is_empty() {
+                markdown::render(&e.body, Some(&photos))
+            } else {
                 let shown: Vec<theme::Shown<'_>> = refs
                     .iter()
                     .filter_map(|r| {
@@ -79,9 +81,7 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore) -> Resul
                         })
                     })
                     .collect();
-                theme::viewer(&shown)
-            } else {
-                markdown::render(&e.body, Some(&photos))
+                theme::reel(&shown, &words.photos)
             };
             Rendered { entry: e, html, cover: cover.and_then(|c| images.get(&c)), is_photo, backlinks: Vec::new() }
         })
