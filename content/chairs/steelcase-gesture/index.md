@@ -8,3 +8,5 @@ My first Gesture; I’ve had two. The padding is a bit thin, so it isn’t a ver
 ![The Steelcase Gesture, in black with a white frame, at a desk on a red carpet](at-the-desk.jpg)
 
 ![The Gesture in grey, in front of a bookcase, in 2024](by-the-bookcase.jpg)
+
+![The Gesture from the side, showing its arms and the flex in its back](from-the-side.jpg)
