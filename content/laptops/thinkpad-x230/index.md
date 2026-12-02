@@ -1,0 +1,7 @@
+---
+title: Lenovo ThinkPad X230
+date: 2016-11-08
+---
+A really nice computer, with a mid-range i5 and 8GB of RAM. Honestly, the keyboard was a step up from the seven-row one, and I know that’s sacrilege. It was pretty fast for how small it was, and the first laptop I had with a backlit keyboard.
+
+![The X230’s keyboard lit up in the dark, with its red TrackPoint and fingerprint reader](backlit-keyboard.jpg)
