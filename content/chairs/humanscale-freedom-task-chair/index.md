@@ -10,3 +10,5 @@ If I had one criticism, it’s that the fabric on mine felt cheap and rough, and
 ![The Freedom chair in the office, with the SG and the Mérida hanging on the wall behind it](in-the-office.jpg)
 
 ![A calico cat curled up asleep on the Freedom’s seat](with-the-cat.jpg)
+
+![The Freedom by a washing machine in 2022, its brown seat and back showing their wear](by-the-washing-machine.jpg)
