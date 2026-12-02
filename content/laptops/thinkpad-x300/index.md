@@ -9,3 +9,5 @@ These were interesting: very thin and light, but extremely slow as well. A real 
 ![The ThinkPad X300’s keyboard and touchpad in the sun, with Centrino and Windows Vista stickers on the palm rest](the-keyboard.jpg)
 
 ![The X300 open on the desk in the sun, a screwdriver beside the mouse](in-the-sun.jpg)
+
+![The X300 upside down on the desk, its thin slab of a battery along the front](underneath.jpg)
