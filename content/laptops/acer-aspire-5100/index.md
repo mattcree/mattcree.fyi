@@ -1,5 +1,6 @@
 ---
 title: Acer Aspire 5100
+owned: 2006-08/2007
 date: 2006-08-18
 ---
 My first dual-core computer. I'm fairly sure it was a Turion 64 X2, and I think the graphics were integrated ATI, something X300-based. It was slow as fuck, and could barely run Day of Defeat: Source.
