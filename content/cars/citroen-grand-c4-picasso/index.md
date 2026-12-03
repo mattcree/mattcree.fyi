@@ -11,3 +11,5 @@ The interior was quite cheap as well, and there were a few blemishes on the LCDs
 ![The pale blue Grand C4 Picasso on a driveway, with the black Passat parked beside it](on-the-drive.jpg)
 
 ![The Picasso from the front three-quarters by a brick wall, its thin chrome brow and split headlights](front-three-quarter.jpg)
+
+![The Picasso’s cabin through the open passenger door: grey and black seats, the steering wheel, and the instrument display with pale blotches on its screen](the-cabin.jpg)
