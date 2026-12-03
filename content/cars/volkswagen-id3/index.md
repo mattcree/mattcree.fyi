@@ -8,6 +8,8 @@ It’s actually pretty big as well. It seems to be a real issue with EVs that th
 
 ![The grey ID.3 side-on in a car park bay below a concrete wall](in-the-car-park.jpg)
 
+![The ID.3 from behind on a gravel yard by a white cottage on a sunny day, a toy truck on a picnic bench in the foreground](by-the-cottage.jpg)
+
 ![The grey ID.3 parked on gravel by an old iron gate, autumn leaves on the grass](on-the-gravel.jpg)
 
 ![The ID.3 head-on on a driveway in front of an open garage](head-on.jpg "It looks very derpy from this angle.")
