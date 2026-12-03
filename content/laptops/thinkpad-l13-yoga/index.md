@@ -1,5 +1,6 @@
 ---
 title: Lenovo ThinkPad L13 Yoga Gen 2 AMD
+owned: 2025/..
 date: 2026-12-03
 ---
 These are pretty nice little laptops, considering they’re not too expensive. The L series is supposedly the slightly more budget office range, but honestly it’s more like the old ThinkPads I remember. It feels pretty rugged, like it could take a hit.
