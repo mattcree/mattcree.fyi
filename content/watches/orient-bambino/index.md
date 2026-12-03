@@ -1,5 +1,5 @@
 ---
-title: Orient Bambino Version 3
+title: Orient Bambino Version 3 FAC0000DB0
 owned: 2026/..
 date: 2026-10-23
 ---
