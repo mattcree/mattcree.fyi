@@ -10,4 +10,6 @@ I got this for £16 in an auction on eBay because I thought it looked really coo
 
 ![The Casio held in a palm without its strap: a blue dial with two LCD windows, a yellow seconds hand and a blue slide rule bezel](in-hand.jpg)
 
+![The Casio on a wrist on a black nylon strap above a laptop, its lower LCD reading 15:43:34](on-a-black-strap.jpg)
+
 ![The Casio on a wrist on an olive nylon strap, its lower LCD reading 15:47:00](on-the-wrist.jpg)
