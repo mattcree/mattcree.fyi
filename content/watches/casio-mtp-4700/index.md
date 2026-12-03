@@ -1,5 +1,5 @@
 ---
-title: Casio ana-digi slide rule chronograph
+title: Casio MTP-4700
 owned: 2025-12/..
 date: 2025-12-13
 ---
