@@ -1,5 +1,6 @@
 ---
 title: 2015 Škoda Superb Estate 1.6 TDI
+owned: 2023-11
 date: 2023-11-21
 ---
 The less said about this one, the better: I ended up rejecting it, and that was quite an ordeal.
