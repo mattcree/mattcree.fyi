@@ -7,3 +7,5 @@ It’s my first foray into electric cars, and so far so good. It’s really fun 
 It’s actually pretty big as well. It seems to be a real issue with EVs that the non-SUV ones are quite small a lot of the time, but this one has an interesting distribution of space: the cabin feels about the same size as the [Passat](/cars/volkswagen-passat-b7/)’s, and the boot is about the same size as a Golf’s.
 
 ![The grey ID.3 parked on gravel by an old iron gate, autumn leaves on the grass](on-the-gravel.jpg)
+
+![The ID.3 head-on on a driveway in front of an open garage](head-on.jpg "It looks very derpy from this angle.")
