@@ -1,0 +1,9 @@
+---
+title: Canon EOS 300D
+date: 2011-06-30
+---
+Here it’s sporting a Helios-44M and a really large Cobra flash. Not a combination I used too often, but the Helios was actually quite nice on this camera: it was a bit rough at higher ISOs, and that, along with the great rendering and bokeh of the Helios, gave photos a reasonably nice vintage look. The Helios was just generally incredible, and I wish I had one today.
+
+I really enjoyed this camera. It helped me to learn how to use DSLRs.
+
+![The silver Canon on a desk in front of a keyboard and monitors, with a battery grip, a Helios-44M 58mm f/2 lens and a tall Cobra 700AF flash on top](with-the-helios.jpg)
