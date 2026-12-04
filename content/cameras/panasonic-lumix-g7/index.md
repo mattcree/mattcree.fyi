@@ -7,4 +7,6 @@ A lady on Facebook was selling this for £80 with a spare lens. I have no idea w
 
 ![The dark silver Lumix on a grey sofa with its 14–42mm kit lens on, and the spare zoom lens standing beside it](with-the-spare-lens.jpg)
 
+![The Lumix on a terrazzo worktop with its lens cap on, beside a body cap and a Lumix battery charger](with-the-charger.jpg)
+
 ![The back of the Lumix held in a hand, its flip-out screen showing the autofocus area being set](from-behind.jpg)
