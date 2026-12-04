@@ -10,3 +10,5 @@ I was in a Discord for a photography YouTube channel, and somebody on there ment
 ![The black Lumix on a terrazzo worktop alongside a leather case, two spare batteries, the charger, cables, a lens cap and a CF card adapter](with-everything.jpg)
 
 ![The black Lumix head-on on the terrazzo worktop, its Leica DC Vario-Summicron lens facing the camera](head-on.jpg)
+
+![The top plate of the Lumix from above: the hot shoe, the mode dial, the shutter button with its zoom ring, and the aspect-ratio switch on the lens barrel](from-above.jpg)
