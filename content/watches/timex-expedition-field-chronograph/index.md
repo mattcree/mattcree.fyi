@@ -9,3 +9,5 @@ I can’t remember when I bought this, but it was quite cheap. A very, very cool
 ![The Timex on a watch pillow on a desk: a black case and dark dial with tan numerals, three subdials and a tachymeter ring, on a brown leather strap](on-the-stand.jpg)
 
 ![The Timex laid flat on the desk, showing the full length of its worn brown leather strap](laid-flat.jpg)
+
+![The Timex standing in its open grey Timex box on a desk under a monitor, with the box lid beside it](in-the-box.jpg)
