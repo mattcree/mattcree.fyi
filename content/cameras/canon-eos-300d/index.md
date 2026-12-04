@@ -7,3 +7,5 @@ Here it’s sporting a Helios-44M and a really large Cobra flash. Not a combinat
 I really enjoyed this camera. It helped me to learn how to use DSLRs.
 
 ![The silver Canon on a desk in front of a keyboard and monitors, with a battery grip, a Helios-44M 58mm f/2 lens and a tall Cobra 700AF flash on top](with-the-helios.jpg)
+
+![A black-and-white mirror shot of the silver Canon held up in both hands, with a Canon EF 50mm f/1.8 II lens](in-the-mirror.jpg)
