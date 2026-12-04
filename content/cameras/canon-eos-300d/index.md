@@ -1,6 +1,6 @@
 ---
 title: Canon EOS 300D
-date: 2011-06-30
+date: 2010-05-26
 ---
 Around this time I was big into manual lenses, mainly M42 primes. Here it’s sporting a Helios-44M and a really large Cobra flash. Not a combination I used too often, but the Helios was actually quite nice on this camera: it was a bit rough at higher ISOs, and that, along with the great rendering and bokeh of the Helios, gave photos a reasonably nice vintage look. The Helios was just generally incredible, and I wish I had one today.
 
