@@ -8,3 +8,5 @@ It’s more or less an improved version of the F-91W, with a proper electrolumin
 In typical fashion, the strap fell apart, because those resin straps just don’t seem to stand the test of time, but it’s still sitting around in my room. I want to 3D print a couple of adapters for it and get a strap to go with them, because whenever you put a strap on one of these that isn’t the original resin type, it always looks too narrow.
 
 ![The black Casio on a wrist, its display reading 16:52 under a teal “Illuminator” band](on-the-wrist.jpg)
+
+![The Casio lying in an open hand, its display blank, still on its original black resin strap](in-hand.jpg)
