@@ -8,3 +8,5 @@ I was in a Discord for a photography YouTube channel, and somebody on there ment
 ![The black Lumix held in a hand, showing its Leica 24mm-wide zoom lens and the aspect-ratio switch on the barrel](in-hand.jpg)
 
 ![The black Lumix on a terrazzo worktop alongside a leather case, two spare batteries, the charger, cables, a lens cap and a CF card adapter](with-everything.jpg)
+
+![The black Lumix head-on on the terrazzo worktop, its Leica DC Vario-Summicron lens facing the camera](head-on.jpg)
