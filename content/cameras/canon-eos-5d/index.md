@@ -9,3 +9,5 @@ Just a really, really good camera. There’s something about the build quality: 
 The only reason I ended up getting rid of it is that I thought a ten-plus-year-old DSLR was somewhat overkill when I only pulled out a camera once in a while. It needs to be convenient, otherwise the camera on your phone ends up winning.
 
 ![The black Canon held in a hand, with a Canon EF 50mm f/1.8 II lens and its cap on](in-hand.jpg)
+
+![The back of the Canon resting on a knee: its small screen, the row of buttons down the left and the big rear dial](from-behind.jpg)
