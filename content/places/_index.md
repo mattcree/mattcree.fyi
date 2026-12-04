@@ -10,4 +10,4 @@ owned:
   since: I’ve lived in {title} since {from}.
   until: I lived in {title} until {to}.
 ---
-I’ve lived in a few [places](/places/).
+There are a few [places](/places/) I’ve lived in and I’ve been to.

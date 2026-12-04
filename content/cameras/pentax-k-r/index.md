@@ -1,6 +1,6 @@
 ---
 title: Pentax K-r
-owned: 2019
+owned: 2015/2019
 date: 2019-07-19
 ---
 I honestly don’t remember having this camera. I do remember using the K-x, so I mustn’t have had this one very long.
