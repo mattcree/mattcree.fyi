@@ -1,5 +1,5 @@
 ---
-title: Fujifilm FinePix S1000fd
+title: Fujifilm FinePix S5600
 owned: 2008/2009
 date: 2009-11-05
 ---
