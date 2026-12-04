@@ -12,4 +12,4 @@ It’s actually pretty big as well. It seems to be a real issue with EVs that th
 
 ![The grey ID.3 parked on gravel by an old iron gate, autumn leaves on the grass](on-the-gravel.jpg)
 
-![The ID.3 head-on on a driveway in front of an open garage](head-on.jpg "It looks very derpy from this angle.")
+![The ID.3 head-on on a driveway in front of an open garage](head-on.jpg)
