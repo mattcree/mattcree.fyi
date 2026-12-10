@@ -8,3 +8,5 @@ Very comfortable, with a really light clamping force and a great balanced sound.
 ![The AKG K702 lying on a desk mat, its velour pads and open grilles facing up](on-the-desk.jpg)
 
 ![Close up of the K702’s silver grille, printed “Reference Headphones K702”](the-grille.jpg)
+
+![The K702 from the other side, its suede headband arched up, on the same desk mat](headband-up.jpg)
