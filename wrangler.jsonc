@@ -1,13 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mattcree-fyi",
-  "main": "worker/index.ts",
   "compatibility_date": "2026-10-06",
-  "workers_dev": true,
+  // No Worker script: every request is a static asset request, which doesn't
+  // count toward the Workers request allowance. The workers.dev address and
+  // preview URLs are off, so the site is only at the domains below.
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     { "pattern": "mattcree.fyi", "custom_domain": true },
-    { "pattern": "www.mattcree.fyi", "custom_domain": true },
-    { "pattern": "cv.mattcree.fyi", "custom_domain": true }
+    { "pattern": "www.mattcree.fyi", "custom_domain": true }
   ],
   // wrangler dev and wrangler deploy both run the build first. wrangler dev
   // rebuilds when these folders change; restart it after editing site.yaml.
@@ -20,8 +22,6 @@
   },
   "assets": {
     "directory": "dist",
-    "binding": "ASSETS",
-    "run_worker_first": true,
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

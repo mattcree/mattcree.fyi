@@ -2,7 +2,8 @@
 
 This is a personal site written as sentences. It's built by
 [sentence](sentence/README.md), a small Rust static site generator kept in
-this repo, and served by a Cloudflare Worker.
+this repo, and served as static assets by Cloudflare Workers. There's no
+Worker script.
 
 ## Adding something
 
@@ -34,5 +35,5 @@ cargo test            # the generator's tests
 | --- | --- |
 | `site.yaml`, `content/`, `static/` | The site |
 | `sentence/` | The generator and its default theme |
-| `worker/index.ts` | The Worker. It serves `dist/` and, for now, sends `cv.mattcree.fyi` to the home page |
+| `wrangler.jsonc` | Deploy settings. `dist/` is served as it is, with `404.html` for missing pages |
 | `cv/` | The previous CV's data and renderer. Kept for reference and not built while the CV is redone |
