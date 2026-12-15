@@ -2,8 +2,8 @@
 title: Music
 view: gallery
 colours:
-  ground: "#d3e8dc"
-  muted: "#456a57"
-  plate: "#b9d7c5"
+  ground: "#b2ebc3"
+  muted: "#396649"
+  plate: "#9bd2ac"
 ---
 There’s a bit about [music](/music/).

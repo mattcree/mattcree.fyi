@@ -89,8 +89,8 @@ the page you're on is shown as where you are instead of as a link.
 title: Photographs
 view: gallery          # list (the default) or gallery
 colours:               # any of the five, over the site's
-  ground: "#e3e0ea"
-  muted: "#5f5a72"
+  ground: "#babcf5"
+  muted: "#464671"
 ---
 I take [photographs](/photographs/), mostly in [Belfast](/belfast/).
 ```
@@ -124,7 +124,8 @@ hash in `.cache/img`. An entry whose text is nothing but photos is shown as a
 photograph rather than a post.
 
 An entry with a photo takes its colours from it rather than from its section:
-a pale ground in the photo's main hue, with text in a darker shade of it.
+a light, clear ground in the photo's main hue, about as strong as a section's,
+with text in a shade of it dark enough to read (at least 4.5:1).
 An entry that's a short note (plain paragraphs and photos, nothing else) reads
 as part of its page's sentence: the paragraphs are typed in after the title,
 and the photos follow as below. Anything longer, with headings, lists or
@@ -162,7 +163,8 @@ for people who ask for reduced motion.
 The default theme is built into the binary. It has four parts:
 
 - `style.css`
-- `fade.js`, which runs in `<head>` and starts each page in the previous page's colours
+- `fade.js`, which runs in `<head>` and starts each page in the colours the last
+  page showed as it was left, even partway through its own fade
 - `type.js`, which types the sentence in
 - Instrument Sans (SIL Open Font License) in `fonts/`
 

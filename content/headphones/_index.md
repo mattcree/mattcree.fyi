@@ -1,8 +1,8 @@
 ---
 title: Headphones
 colours:
-  ground: "#cfe0e6"
-  muted: "#4a616d"
-  plate: "#b9cfd7"
+  ground: "#9aeaf5"
+  muted: "#1d666e"
+  plate: "#83d1db"
 ---
 Over the years I’ve tried lots of [headphones](/headphones/).

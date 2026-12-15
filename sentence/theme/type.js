@@ -34,14 +34,15 @@
   };
 
   root.classList.add('t');
-  // Leave this page's colours for the next page to fade from.
-  try {
-    const style = getComputedStyle(root);
-    sessionStorage.setItem('colours', JSON.stringify({
-      ground: style.getPropertyValue('--ground').trim(),
-      muted: style.getPropertyValue('--muted').trim(),
-    }));
-  } catch {}
+  // Leave this page's colours for the next page to fade from. On leaving,
+  // save the ones on screen instead, in case this page's own fade is only
+  // partway, so the next page doesn't start with a jump.
+  const keep = (ground, muted) => {
+    try { sessionStorage.setItem('colours', JSON.stringify({ ground, muted })); } catch {}
+  };
+  const style = getComputedStyle(root);
+  keep(style.getPropertyValue('--ground').trim(), style.getPropertyValue('--muted').trim());
+  addEventListener('pagehide', () => keep(style.backgroundColor, style.color));
 
   if (!ms || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     done();

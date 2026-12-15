@@ -1,8 +1,8 @@
 ---
 title: Amps
 colours:
-  ground: "#d9dde0"
-  muted: "#4d5760"
-  plate: "#c3c9ce"
+  ground: "#93d3f4"
+  muted: "#205670"
+  plate: "#7dbadb"
 ---
 I’ve played through a few different [amps](/amps/).

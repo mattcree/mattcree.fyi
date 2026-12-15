@@ -1,7 +1,7 @@
 //! Resizes photos to WebP at a few widths, in parallel. Results are cached by
 //! content hash, so only new or changed photos cost anything. Originals are
 //! never published, and nothing of their metadata (EXIF, GPS) is carried over.
-//! Each photo also gets a tint: soft colours drawn from it, for a page to sit
+//! Each photo also gets a tint: colours drawn from it, for a page to sit
 //! in while the photo is shown.
 
 use std::{
@@ -42,10 +42,10 @@ pub struct Picture {
     pub tint: Tint,
 }
 
-/// Colours for a page that shows a photo, as `#rrggbb`: a pale ground in the
-/// photo's main hue, a darker shade of it for text, one between for the space
-/// behind photos while they load, and a deep one to show the photo large on.
-/// Pale and dark enough to read on, whatever the photo.
+/// Colours for a page that shows a photo, as `#rrggbb`: a light, clear ground
+/// in the photo's main hue, a darker shade of it for text, one between for the
+/// space behind photos while they load, and a deep one to show the photo large
+/// on. The text keeps a contrast of at least 4.5:1, whatever the photo.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tint {
     pub ground: String,
@@ -175,16 +175,37 @@ fn tint(img: &image::RgbImage) -> Tint {
     let hue = y.atan2(x).to_degrees().rem_euclid(360.0);
     let colourful = if count > 0.0 { sum_w / count } else { 0.0 };
     let s = if w_near > 0.0 { s_near / w_near } else { 0.0 };
-    // How much colour to carry: little for a grey photo, up to a clear pastel.
-    let strength = (colourful / 0.06).clamp(0.0, 1.0);
-    let ground_s = 0.08 + (s * 0.9).min(0.55) * strength;
+    // How much colour to carry: a little for a grey photo, up to about as
+    // strong as the sections' own grounds.
+    let strength = (colourful / 0.05).clamp(0.0, 1.0);
+    let ground_s = 0.2 + (s * 1.6).min(0.6) * strength;
     let muted_s = 0.12 + (s * 0.6).min(0.40) * strength;
+    // The text darkens until it reads on the ground (WCAG AA): a light yellow
+    // needs a much darker shade than a light blue does.
+    let ground = rgb(hue, ground_s, 0.80);
+    let mut muted_l = 0.36;
+    while contrast(rgb(hue, muted_s, muted_l), ground) < 4.5 && muted_l > 0.0 {
+        muted_l -= 0.01;
+    }
     Tint {
-        ground: hex(hue, ground_s, 0.83),
-        muted: hex(hue, muted_s, 0.36),
-        plate: hex(hue, ground_s, 0.74),
+        ground: hex(hue, ground_s, 0.80),
+        muted: hex(hue, muted_s, muted_l),
+        plate: hex(hue, ground_s, 0.71),
         deep: hex(hue, muted_s * 0.8, 0.13),
     }
+}
+
+/// The WCAG contrast ratio of two colours, from 1 to 21.
+fn contrast(a: [u8; 3], b: [u8; 3]) -> f64 {
+    let luminance = |c: [u8; 3]| {
+        let [r, g, b] = c.map(|v| {
+            let v = f64::from(v) / 255.0;
+            if v <= 0.040_45 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+        });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let (la, lb) = (luminance(a), luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
 #[allow(clippy::many_single_char_names)] // the usual names in colour maths
@@ -209,6 +230,12 @@ fn hsl([r, g, b]: [u8; 3]) -> (f64, f64, f64) {
 
 #[allow(clippy::many_single_char_names)]
 fn hex(h: f64, s: f64, l: f64) -> String {
+    let [r, g, b] = rgb(h, s, l);
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+#[allow(clippy::many_single_char_names)]
+fn rgb(h: f64, s: f64, l: f64) -> [u8; 3] {
     let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
     let x = c * (1.0 - ((h / 60.0).rem_euclid(2.0) - 1.0).abs());
     let m = l - c / 2.0;
@@ -222,7 +249,7 @@ fn hex(h: f64, s: f64, l: f64) -> String {
     };
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let byte = |v: f64| ((v + m) * 255.0).round().clamp(0.0, 255.0) as u8;
-    format!("#{:02x}{:02x}{:02x}", byte(r), byte(g), byte(b))
+    [byte(r), byte(g), byte(b)]
 }
 
 fn write_webp(img: &DynamicImage, to: &Path) -> Result<()> {
@@ -283,7 +310,7 @@ mod tests {
 
     #[test]
     fn tints() {
-        // A red guitar on grey: the tint is red, pale and dark enough to read on.
+        // A red guitar on grey: the tint is red, light enough to read on.
         let mut img = image::RgbImage::from_pixel(40, 40, image::Rgb([128, 128, 128]));
         for x in 10..30 {
             for y in 10..30 {
@@ -297,7 +324,15 @@ mod tests {
         // A grey photo: a grey ground.
         let grey = tint(&image::RgbImage::from_pixel(8, 8, image::Rgb([90, 90, 90])));
         let bytes = u32::from_str_radix(&grey.ground[1..], 16).unwrap().to_be_bytes();
-        assert!(hsl([bytes[1], bytes[2], bytes[3]]).1 < 0.1, "{}", grey.ground);
+        assert!(hsl([bytes[1], bytes[2], bytes[3]]).1 < 0.25, "{}", grey.ground);
+        // Text reads on the ground in every hue, a light yellow included.
+        for hue in (0..360).step_by(15) {
+            let px = image::Rgb(rgb(f64::from(hue), 0.9, 0.5));
+            let t = tint(&image::RgbImage::from_pixel(8, 8, px));
+            let bytes = |h: &str| u32::from_str_radix(&h[1..], 16).unwrap().to_be_bytes();
+            let (g, m) = (bytes(&t.ground), bytes(&t.muted));
+            assert!(contrast([g[1], g[2], g[3]], [m[1], m[2], m[3]]) >= 4.5, "{hue}: {} on {}", t.muted, t.ground);
+        }
         assert_eq!(hex(0.0, 0.0, 1.0), "#ffffff");
     }
 

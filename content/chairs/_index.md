@@ -1,8 +1,8 @@
 ---
 title: Chairs
 colours:
-  ground: "#dde6c6"
-  muted: "#5b6a40"
-  plate: "#c9d5ad"
+  ground: "#cae6ae"
+  muted: "#4f6337"
+  plate: "#b3cd97"
 ---
 Over the years I’ve experimented with far too many [chairs](/chairs/).

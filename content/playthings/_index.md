@@ -1,8 +1,8 @@
 ---
 title: Toy software projects
 colours:
-  ground: "#dce1f2"
-  muted: "#4f5a85"
-  plate: "#c3cbe6"
+  ground: "#a0c3f5"
+  muted: "#314b70"
+  plate: "#8aabdb"
 ---
 There are a few [toy software projects](/playthings/).

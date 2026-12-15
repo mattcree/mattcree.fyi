@@ -2,8 +2,8 @@
 title: Photographs
 view: gallery
 colours:
-  ground: "#e3e0ea"
-  muted: "#5f5a72"
-  plate: "#cfcad9"
+  ground: "#babcf5"
+  muted: "#464671"
+  plate: "#a3a4db"
 ---
 There are some [photographs](/photographs/).

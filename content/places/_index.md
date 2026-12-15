@@ -1,9 +1,9 @@
 ---
 title: Places
 colours:
-  ground: "#efd9e0"
-  muted: "#7a4a5c"
-  plate: "#e2c3ce"
+  ground: "#f5c0e9"
+  muted: "#6e4867"
+  plate: "#dba9d0"
 owned:
   during: I lived in {title} from {from} to {to}.
   in: I lived in {title} in {from}.
