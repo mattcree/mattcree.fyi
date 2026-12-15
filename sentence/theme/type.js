@@ -79,8 +79,9 @@
 // colour, worked out from it when the site is built. The left and right
 // thirds of the window, or the arrow keys, move through the page's photos,
 // one fading into the next once it has loaded. A click on the photo zooms into that spot,
-// and moving the pointer looks around it; another click zooms out. Esc, the
-// close button or a click beside the photo closes it. The address follows
+// and moving the pointer looks around it (on a touch screen, a finger drags
+// the photo instead); another click zooms out. Esc, the close button or a
+// click beside the photo closes it. The address follows
 // the photo open (#against-the-door), so a link can open it directly.
 // Opening a photo is a step in the browser's history: Back closes it, and
 // moving between photos replaces that step rather than adding more.
@@ -107,6 +108,10 @@ addEventListener('DOMContentLoaded', () => {
   // a file large enough to stay sharp at that size.
   let zoomed = false;
   let area = null;
+  let scale = 1;
+  // Where the photo is scaled from, as fractions of its width and height.
+  let ox = 0.5;
+  let oy = 0.5;
   const unzoom = () => {
     zoomed = false;
     box.classList.remove('zoomed');
@@ -114,15 +119,18 @@ addEventListener('DOMContentLoaded', () => {
     big.style.transform = '';
   };
 
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const look = (x, y) => {
+    ox = clamp(x);
+    oy = clamp(y);
+    big.style.transformOrigin = `${ox * 100}% ${oy * 100}%`;
+  };
   const aim = (e) => {
-    if (!area) return;
-    const x = Math.min(1, Math.max(0, (e.clientX - area.left) / area.width));
-    const y = Math.min(1, Math.max(0, (e.clientY - area.top) / area.height));
-    big.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+    if (area) look((e.clientX - area.left) / area.width, (e.clientY - area.top) / area.height);
   };
   const zoom = (e) => {
     area = big.getBoundingClientRect();
-    const scale = Math.min(4, Math.max(2.5, big.naturalWidth / area.width));
+    scale = Math.min(4, Math.max(2.5, big.naturalWidth / area.width));
     big.sizes = Math.ceil(area.width * scale) + 'px';
     aim(e);
     big.style.transform = `scale(${scale})`;
@@ -193,7 +201,41 @@ addEventListener('DOMContentLoaded', () => {
   // Nor should the browser start dragging the photo away.
   big.addEventListener('dragstart', (e) => e.preventDefault());
   box.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); });
-  box.addEventListener('pointermove', (e) => { if (zoomed) aim(e); });
+  // A mouse looks around: the view goes towards the pointer. A finger drags
+  // the photo instead, like a map, so it moves the other way: by exactly as
+  // far as the finger, however far the photo is zoomed. A drag isn't a tap,
+  // so it neither zooms out nor moves to another photo.
+  let held = null;
+  let dragged = false;
+  box.addEventListener('pointerdown', (e) => {
+    if (held) return;
+    dragged = false;
+    if (!zoomed || e.pointerType !== 'touch') return;
+    held = { id: e.pointerId, x: e.clientX, y: e.clientY, ox, oy };
+    big.classList.add('held');
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!zoomed) return;
+    if (e.pointerType !== 'touch') return aim(e);
+    if (!held || e.pointerId !== held.id) return;
+    const dx = e.clientX - held.x;
+    const dy = e.clientY - held.y;
+    if (Math.hypot(dx, dy) > 8) dragged = true;
+    look(held.ox - dx / (area.width * (scale - 1)), held.oy - dy / (area.height * (scale - 1)));
+  });
+  const release = (e) => {
+    if (!held || e.pointerId !== held.id) return;
+    held = null;
+    big.classList.remove('held');
+  };
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+  // The click that ends a drag is swallowed before anything else sees it.
+  box.addEventListener('click', (e) => {
+    if (!dragged) return;
+    dragged = false;
+    e.stopPropagation();
+  }, true);
   // However it's closed (Esc, the button, a click beside it), closing takes
   // back the step opening added, unless Back itself did the closing.
   box.addEventListener('close', () => {

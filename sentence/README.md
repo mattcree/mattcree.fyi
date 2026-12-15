@@ -136,7 +136,7 @@ A click on any photo shows it as large as fits the window, whole, on a deep
 shade of its own colour, with arrows (and the arrow keys) to move through the
 page's photos; the left and right thirds of the window move between them, and a
 click in the middle zooms into that spot, with the pointer looking
-around. Each photo has an address from its file name, such as
+around (on a touch screen, a finger drags the photo instead). Each photo has an address from its file name, such as
 `/guitars/telecaster/#front`, which opens it directly.
 
 Any other file in an entry folder, such as a PDF, is published beside the

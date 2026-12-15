@@ -114,6 +114,8 @@ html:has(.lightbox[open]) { overflow: hidden; }
 }
 
 .lightbox img.zoomed { cursor: zoom-out; touch-action: none; transition: transform .3s ease, transform-origin .08s linear; }
+/* A photo dragged by a finger keeps up with it exactly. */
+.lightbox img.zoomed.held { transition: transform .3s ease; }
 .lightbox.captioned img { width: min(100vw, calc((100dvh - 3rem) * var(--a, 1))); }
 .lightbox img:focus { outline: none; }
 .lightbox figcaption { margin: 0; max-width: 40rem; text-align: center; }
