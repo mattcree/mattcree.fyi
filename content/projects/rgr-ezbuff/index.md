@@ -11,6 +11,6 @@ A machine for polishing and resurfacing discs, printed in red on my Bambu Lab A1
 
 ![With the pads lifted out, showing the black platter the disc sits on](the-platter.jpg)
 
-![A polished CD held up to the light](a-cd.jpg)
+![A CD held up to the light](a-cd.jpg)
 
-![A black game disc held up after polishing](a-black-disc.jpg)
+![A black game disc held up to the light](a-black-disc.jpg)
