@@ -10,7 +10,3 @@ A disc polishing machine, printed in red on my Bambu Lab A1 mini from an open-so
 ![Looking down into it, at two yellow pads under black knobs](the-pads.jpg)
 
 ![With the pads lifted out, showing the black platter the disc sits on](the-platter.jpg)
-
-![A CD held up to the light](a-cd.jpg)
-
-![A black game disc held up to the light](a-black-disc.jpg)
