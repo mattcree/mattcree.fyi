@@ -95,7 +95,7 @@ pub struct Note {
 }
 
 /// The body as a [`Note`], if it's only plain paragraphs and photos, with at
-/// least one of each. Anything else (a heading, a list, a quote) is a post.
+/// least one paragraph. Anything else (a heading, a list, a quote) is a post.
 #[must_use]
 pub fn note(body: &str) -> Option<Note> {
     let mut paragraphs = Vec::new();
@@ -109,7 +109,7 @@ pub fn note(body: &str) -> Option<Note> {
             return None;
         }
     }
-    (!paragraphs.is_empty() && !photos.is_empty()).then(|| Note { paragraphs, photos: photos.join("\n\n") })
+    (!paragraphs.is_empty()).then(|| Note { paragraphs, photos: photos.join("\n\n") })
 }
 
 /// The body's blocks, split at blank lines.
@@ -280,7 +280,9 @@ mod tests {
         assert_eq!(n.paragraphs, ["The best chair.", "Thin padding."]);
         assert_eq!(n.photos, "![Front](a.jpg)\n\n![Back](b.jpg)");
         assert!(note("## Heading\n\n![Front](a.jpg)").is_none());
-        assert!(note("Just words.").is_none());
+        let n = note("Just words.\n\nMore words.").unwrap();
+        assert_eq!(n.paragraphs, ["Just words.", "More words."]);
+        assert!(n.photos.is_empty());
         assert!(note("![Front](a.jpg)").is_none());
     }
 

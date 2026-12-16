@@ -69,10 +69,21 @@ pub fn owned(iso: &str, title: &str, forms: &Owned, words: &Words) -> String {
         .replace("{to}", &month_year(to, words))
 }
 
-/// "an" before a vowel ("an IKEA Strandmon", "an Ibanez"), otherwise "a".
+/// "an" before a vowel sound, otherwise "a". A first word in capitals is said
+/// letter by letter ("an HTC", "a USB", "an F"), unless it's one of a few said
+/// as words ("a HÅG", "a LEGO"); otherwise it goes by its first letter ("an
+/// IKEA Strandmon", "an Ibanez", "a Fender").
 fn article(title: &str) -> &'static str {
-    match title.chars().next().map(|c| c.to_ascii_lowercase()) {
-        Some('a' | 'e' | 'i' | 'o' | 'u') => "an",
+    const SAID_AS_WORDS: [&str; 4] = ["HÅG", "LEGO", "NASA", "NATO"];
+    let word: String = title.chars().take_while(|c| c.is_alphabetic()).collect();
+    let letters = !word.is_empty() && word.chars().all(char::is_uppercase) && !SAID_AS_WORDS.contains(&word.as_str());
+    let vowels: &[char] = if letters {
+        &['a', 'e', 'f', 'h', 'i', 'l', 'm', 'n', 'o', 'r', 's', 'x']
+    } else {
+        &['a', 'e', 'i', 'o', 'u']
+    };
+    match title.chars().next() {
+        Some(c) if vowels.contains(&c.to_ascii_lowercase()) => "an",
         _ => "a",
     }
 }
@@ -122,6 +133,29 @@ mod tests {
         assert_eq!(owned("2024", "IKEA Strandmon", &f, &w), "I had an IKEA Strandmon in 2024.");
         assert_eq!(owned("2026-08/..", "Steelcase Cobi", &f, &w), "I’ve had a Steelcase Cobi since August 2026.");
         assert_eq!(owned("../2026-10", "BodyBilt", &f, &w), "I had a BodyBilt until October 2026.");
+    }
+
+    #[test]
+    fn articles() {
+        for (title, a) in [
+            ("HTC One X", "an"),
+            ("HP Photosmart E327", "an"),
+            ("NEC MultiSync", "an"),
+            ("RGR ezBuff", "an"),
+            ("F-150", "an"),
+            ("USB stick", "a"),
+            ("AKG K240", "an"),
+            ("IKEA Strandmon", "an"),
+            ("Ibanez RG", "an"),
+            ("Fender Telecaster", "a"),
+            ("Herman Miller Aeron", "a"),
+            ("HÅG Capisco", "a"),
+            ("HiFiMan Sundara", "a"),
+            ("Sony Ericsson W800i", "a"),
+            ("2006 Ford", "a"),
+        ] {
+            assert_eq!(article(title), a, "{title}");
+        }
     }
 
     #[test]

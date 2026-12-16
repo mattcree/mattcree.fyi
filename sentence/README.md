@@ -126,7 +126,7 @@ photograph rather than a post.
 An entry with a photo takes its colours from it rather than from its section:
 a light, clear ground in the photo's main hue, about as strong as a section's,
 with text in a shade of it dark enough to read (at least 4.5:1).
-An entry that's a short note (plain paragraphs and photos, nothing else) reads
+An entry that's a short note (plain paragraphs and any photos, nothing else) reads
 as part of its page's sentence: the paragraphs are typed in after the title,
 and the photos follow as below. Anything longer, with headings, lists or
 quotes, is shown as an ordinary post.

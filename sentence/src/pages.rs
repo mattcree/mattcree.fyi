@@ -76,7 +76,8 @@ pub fn render_entries<'a>(content: &'a Content, images: &'a ImageStore, words: &
             // Photos and nothing else: shown as a reel, one or many.
             let refs = if is_photo { markdown::photo_refs(&photo_body, &e.dir) } else { Vec::new() };
             let html = if refs.is_empty() {
-                markdown::render(&e.body, Some(&photos))
+                // A note's paragraphs are in the sentence; only its photos follow.
+                markdown::render(&photo_body, Some(&photos))
             } else {
                 let mut ids = std::collections::HashSet::new();
                 let shown: Vec<theme::Shown<'_>> = refs
@@ -253,7 +254,12 @@ impl Builder<'_> {
                     .cover
                     .map_or_else(|| self.palette(section), |c| Palette::from(&c.tint).over(&self.palette(section))),
                 say: self.say(&crumb, &headline, &filed, &r.note),
-                after: format!(r#"<div class="{kind}">{}</div>"#, r.html),
+                // A note without photos is all sentence, with nothing after it.
+                after: if r.html.is_empty() {
+                    String::new()
+                } else {
+                    format!(r#"<div class="{kind}">{}</div>"#, r.html)
+                },
                 noindex: false,
             },
         )
